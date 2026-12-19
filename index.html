@@ -476,47 +476,60 @@ function sOcta(){
 }
 
 /* ================= CUBIERTAS (motor general) ================= */
+const colOv=(a,b,c,d)=>{const u=nr(sb(b,a)),cr=v=>Math.abs(u[0]*v[1]-u[1]*v[0]);if(cr(sb(c,a))>.5||cr(sb(d,a))>.5)return false;const L=ln(sb(b,a)),t1=dot(sb(c,a),u),t2=dot(sb(d,a),u);return Math.min(L,Math.max(t1,t2))-Math.max(0,Math.min(t1,t2))>.01};
+const pip=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const cen_=P=>ml(P.reduce((s,p)=>ad(s,p),[0,0]),1/P.length);
+const edgesIn=P=>{const c=cen_(P);return P.map((a,i)=>{const b=P[(i+1)%P.length],d=nr(sb(b,a));let q=[-d[1],d[0]];if(dot(sb(c,a),q)<0)q=ml(q,-1);return{a,b,d,n:q,L:ln(sb(b,a))}})};
 function roof(cfg){
- const S=[],M=20,V=cfg.V,HV=cfg.HV,n=V.length,pat=cfg.pat;
- const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys);
- const ctr=ml(V.reduce((s,p)=>ad(s,p),[0,0]),1/n);
- const mk=(a,b,c)=>{const d=nr(sb(b,a));let q=[-d[1],d[0]];if(dot(sb(c,a),q)<0)q=ml(q,-1);return{a,b,d,n:q,L:ln(sb(b,a))}};
- const F=V.map((a,i)=>({...mk(a,V[(i+1)%n],ctr),h:HV[i],t:'p'}));
- let PC=null;
- if(pat&&pat.t=='r'){PC=ml(pat.P.reduce((s,p)=>ad(s,p),[0,0]),1/pat.P.length);pat.P.forEach((a,i)=>{const e=mk(a,pat.P[(i+1)%pat.P.length],PC);F.push({...e,n:ml(e.n,-1),h:0,t:'p'})})}
- if(pat&&pat.t=='c'){PC=pat.C;F.push({t:'c',C:pat.C,r:pat.r,Mc:M/Math.tan(pat.deg*DEG),h:0})}
+ const S=[],M=20,B=cfg.B||cfg.V,nb=B.length,BH=cfg.BH||cfg.HV,BM=cfg.BM||B.map(()=>0),PCS=cfg.pieces||[B],pat=cfg.pat,NP=PCS.length;
+ const xs=B.map(p=>p[0]),ys=B.map(p=>p[1]),X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys);
+ const BE=B.map((a,i)=>{const b=B[(i+1)%nb],d=nr(sb(b,a));let q=[-d[1],d[0]];if(!pip(ad(md(a,b),ml(q,1.5)),B))q=ml(q,-1);return{a,b,d,n:q,L:ln(sb(b,a)),h:BH[i],m:BM[i]}});
+ const F=[],PE=PCS.map(edgesIn);
+ PE.forEach((es,k)=>es.forEach(e=>{const ov=BE.filter(be=>colOv(e.a,e.b,be.a,be.b));if(ov.some(be=>be.m))return;F.push({...e,h:ov.length?Math.max(...ov.map(be=>be.h)):0,t:'p',k})}));
+ const n=F.length;let PC=null;
+ if(pat&&pat.t=='r'){PC=cen_(pat.P);edgesIn(pat.P).forEach(e=>F.push({...e,n:ml(e.n,-1),h:0,t:'p',k:-1}))}
+ if(pat&&pat.t=='c'){PC=pat.C;F.push({t:'c',C:pat.C,r:pat.r,Mc:M/Math.tan(pat.deg*DEG),h:0,k:-1})}
  const NF=F.length,OUT=[],INN=[];for(let i=0;i<NF;i++)(i<n?OUT:INN).push(i);
+ const byK=PCS.map((_,k)=>OUT.filter(i=>F[i].k==k));
  const hF=(i,p)=>{const f=F[i];return f.t=='c'?(ln(sb(p,f.C))-f.r)/f.Mc:f.h+dot(sb(p,f.a),f.n)/M};
- const sO=p=>Math.min(...OUT.map(i=>hF(i,p))),sI=p=>INN.length?Math.max(...INN.map(i=>hF(i,p))):1e9;
+ const zP=(k,p)=>{let m=1e9;for(const i of byK[k])m=Math.min(m,hF(i,p));return m};
+ const sO=p=>{let m=-1e9;for(let k=0;k<NP;k++)m=Math.max(m,zP(k,p));return m};
+ const sI=p=>{let m=INN.length?-1e9:1e9;for(const i of INN)m=Math.max(m,hF(i,p));return m};
  const zR=p=>Math.min(sO(p),sI(p));
  const dIn=p=>!pat?1e9:pat.t=='c'?ln(sb(p,pat.C))-pat.r:Math.max(...INN.map(i=>dot(sb(p,F[i].a),F[i].n)));
- const inB=p=>Math.min(...OUT.map(i=>dot(sb(p,F[i].a),F[i].n)),dIn(p));
- const tol=1e-4,act=(i,p)=>{const o=sO(p),q=sI(p);return i<n?Math.min(tol-(hF(i,p)-o),q-o+tol):Math.min(tol-(q-hF(i,p)),o-q+tol)};
+ const inB=p=>{let m=-1e9;for(const es of PE){let q=1e9;for(const e of es)q=Math.min(q,dot(sb(p,e.a),e.n));m=Math.max(m,q)}return Math.min(m,dIn(p))};
+ const tol=1e-4,act=(i,p)=>{const o=sO(p),q=sI(p);if(i<n){const zk=zP(F[i].k,p);return Math.min(tol-(hF(i,p)-zk),zk-o+tol,q-o+tol)}return Math.min(tol-(q-hF(i,p)),o-q+tol)};
  let mz=0;for(let x=X0;x<=X1;x+=5)for(let y=Y0;y<=Y1;y+=5){const p=[x,y];if(inB(p)>0)mz=Math.max(mz,zR(p))}
  const ZM=Math.floor(mz+1e-6),AB=Y0-50;
- const lets=cfg.lets||['A','B','C'],LTR={};let li=0;HV.forEach((h,i)=>{if(h>0)LTR[i]=lets[li++]});
- const raised=Object.keys(LTR).map(Number);
+ /* letras de los aleros altos (un mismo alero partido lleva la misma letra) */
+ const lets=cfg.lets||['A','B','C','D'],LTR={},grp={};let li=0;
+ BE.forEach((e,j)=>{if(!(e.h>0)||e.m)return;const fi=F.findIndex(f=>f.k>=0&&colOv(f.a,f.b,e.a,e.b));const key=fi>=0?F[fi].a+'|'+F[fi].d:j;if(!(key in grp))grp[key]=lets[li++];LTR[j]=grp[key]});
+ const raised=Object.keys(LTR).map(Number),uniq=[...new Set(raised.map(j=>LTR[j]))];
+ const rTxt=uniq.map(L=>{const j=raised.find(q=>LTR[q]==L);return`<b>${L}</b> (+${fmt(BE[j].h)} m)`});
  /* 1 planta */
  const el1=[];
  if(cfg.grid){let d='';for(let x=X0;x<=X1+.1;x+=M)d+=`M${x} ${Y0}V${Y1}`;for(let y=Y0;y<=Y1+.1;y+=M)d+=`M${X0} ${y}H${X1}`;el1.push({k:'path',a:{d},c:'gr',fade:1,op:.5})}
- el1.push(l([X0-20,AB],[X1+20,AB],'e'),tx([X1-108,AB+16],'alzado desde el norte','xs xm'),pg(V,'w'));
+ el1.push(l([X0-20,AB],[X1+20,AB],'e'),tx([X1-108,AB+16],'alzado desde el norte','xs xm'),pg(B,'w'));
+ BE.forEach(e=>{if(!e.m)return;let d='';for(let s=5;s<e.L-2;s+=8){const p=ad(e.a,ml(e.d,s)),q=ad(p,ad(ml(e.n,-7),ml(e.d,-5)));d+=`M${r1(p[0])} ${r1(p[1])}L${r1(q[0])} ${r1(q[1])}`}const m=md(e.a,e.b);el1.push(l(e.a,e.b,'w',G),pa(d,'e',G),lab(m,ad(m,e.n),'medianera','xs xm',20+34*Math.abs(e.n[0])))});
  if(pat&&pat.t=='r')el1.push(pg(pat.P,'w'),fl(pat.P,'bf',.14,G));
  if(pat&&pat.t=='c'){const cp=[];for(let t=0;t<360;t+=4)cp.push(ad(pat.C,[pat.r*Math.cos(t*DEG),pat.r*Math.sin(t*DEG)]));el1.push(ci(pat.C,pat.r,'w'),fl(cp,'bf',.14,G))}
  if(pat){el1.push(tx(ad(PC,[0,cfg.grid?-2:4]),'patio','xm xc',G));
   if(cfg.grid){let s;if(pat.t=='c')s='Ø '+fmt(2*pat.r/M)+' m';else{const px=pat.P.map(p=>p[0]),py=pat.P.map(p=>p[1]);s=fmt((Math.max(...px)-Math.min(...px))/M)+' × '+fmt((Math.max(...py)-Math.min(...py))/M)+' m'}el1.push(tx(ad(PC,[0,13]),s,'xs xm xc',G))}}
- raised.forEach(i=>{const f=F[i],m=md(f.a,f.b);el1.push(lab(m,ad(m,f.n),LTR[i]+' (+'+fmt(f.h)+' m)','xr',14+30*Math.abs(f.n[0])))});
+ raised.forEach(j=>{const e=BE[j],m=md(e.a,e.b);el1.push(lab(m,ad(m,e.n),LTR[j]+' (+'+fmt(e.h)+' m)','xr',14+30*Math.abs(e.n[0])))});
  S.push({cap:cfg.cap1,st:.5,els:el1});
  /* 2 escalas */
  const esc=[l([X0+10,Y0-18],[X0+70,Y0-18],'e'),tx([X0+10,Y0-24],'M = 1 m','xs xm')];for(let k=0;k<=3;k++)esc.push(pt([X0+10+k*M,Y0-18],'pt',G,2.2));
- F.forEach(f=>{if(f.t!='p')return;const m=md(f.a,f.b);esc.push(l(m,ad(m,ml(f.n,2*M)),'e',G));for(let k=0;k<=2;k++){const p=ad(m,ml(f.n,k*M));esc.push(pt(p,k?'pt':'ptr',G,2.4),tx(ad(p,ad(ml(f.d,9),[0,4])),fmt(f.h+k),'xs xm xk',G))}});
- let cdir=null,Mc=0;
- if(pat&&pat.t=='c'){Mc=F[n].Mc;let bs=-1e9;for(let t=0;t<360;t+=10){const d=[Math.cos(t*DEG),Math.sin(t*DEG)],q=ad(pat.C,ml(d,pat.r+1.5*Mc)),v=Math.min(sO(q)-hF(n,q),inB(q));if(v>bs){bs=v;cdir=d}}
+ const escE=e=>{const m=md(e.a,e.b);esc.push(l(m,ad(m,ml(e.n,2*M)),'e',G));for(let k=0;k<=2;k++){const p=ad(m,ml(e.n,k*M));esc.push(pt(p,k?'pt':'ptr',G,2.4),tx(ad(p,ad(ml(e.d,9),[0,4])),fmt(e.h+k),'xs xm xk',G))}};
+ BE.forEach(e=>{if(!e.m)escE(e)});F.forEach(f=>{if(f.k==-1&&f.t=='p')escE(f)});
+ let cdir=null,Mc=0;const ci_=F.findIndex(f=>f.t=='c');
+ if(ci_>=0){Mc=F[ci_].Mc;let bs=-1e9;for(let t=0;t<360;t+=10){const d=[Math.cos(t*DEG),Math.sin(t*DEG)],q=ad(pat.C,ml(d,pat.r+1.5*Mc)),v=Math.min(sO(q)-hF(ci_,q),inB(q));if(v>bs){bs=v;cdir=d}}
   const b0=ad(pat.C,ml(cdir,pat.r)),pp=[-cdir[1],cdir[0]];esc.push(l(b0,ad(b0,ml(cdir,2*Mc)),'o',G));for(let k=0;k<=2;k++){const p=ad(b0,ml(cdir,k*Mc));esc.push(pt(p,k?'pto':'ptr',G,2.4),tx(ad(p,ad(ml(pp,9),[0,4])),k,'xs xo xk',G))}}
- S.push({cap:'M = 1/tg45º = <b>1 m</b> (a 1:100, 10 mm). Escalas de pendiente perpendiculares a cada alero'+(raised.length?': <b>la de '+raised.map(i=>LTR[i]).join(' y ')+' empieza en su cota</b>':'')+(Mc?` · cono a ${pat.deg}º: <b>M = 1/tg${pat.deg}º = ${fmt(Math.round(Mc/M*100)/100)} m</b>`:''),st:.4,els:esc});
+ S.push({cap:'M = 1/tg45º = <b>1 m</b> (a 1:100, 10 mm). Escalas de pendiente perpendiculares a cada alero'+(raised.length?': <b>la de '+uniq.join(' y ')+' empieza en su cota</b>':'')+(Mc?` · cono a ${pat.deg}º: <b>M = 1/tg${pat.deg}º = ${fmt(Math.round(Mc/M*100)/100)} m</b>`:''),st:.4,els:esc});
  /* 3 nombres */
- const GO=['α','β','γ','δ','ε','ζ','η','θ'],GI=['π','ρ','σ','τ'];
- const nm=F.map((f,i)=>{if(f.t=='c')return tx(ad(ad(pat.C,ml(cdir,pat.r+3.4*Mc)),[0,5]),'π','xl xc xk xo');const s=Math.min(i<n?44:32,f.L*.3);return tx(ad(ad(md(f.a,f.b),ml(f.n,i<n?36:24)),ad(ml(f.d,s),[0,5])),i<n?GO[i]:GI[i-n],'xl xc xk'+(f.h>0?' xr':''))});
- S.push({cap:'Nombra los faldones: '+GO.slice(0,n).join(' ')+' por fuera'+(pat?(pat.t=='c'?' y π el <b>cono</b> del patio':' y π…τ los que dan al patio'):''),st:.3,els:nm});
+ const GO='αβγδεζηθικλμνξ'.split(''),GI=['π','ρ','σ','τ'];let gi=0;const nm=[];
+ BE.forEach(e=>{if(e.m)return;const s=Math.min(44,e.L*.3);nm.push(tx(ad(ad(md(e.a,e.b),ml(e.n,32)),ad(ml(e.d,s),[0,5])),GO[gi++],'xl xc xk'+(e.h>0?' xr':'')))});
+ const ng=gi;let ii=0;F.forEach(f=>{if(f.k!=-1)return;if(f.t=='c')nm.push(tx(ad(ad(pat.C,ml(cdir,pat.r+3.4*Mc)),[0,5]),'π','xl xc xk xo'));else nm.push(tx(ad(ad(md(f.a,f.b),ml(f.n,24)),ad(ml(f.d,Math.min(32,f.L*.3)),[0,5])),GI[ii++],'xl xc xk'))});
+ S.push({cap:'Nombra los faldones: '+GO[0]+'…'+GO[ng-1]+' por fuera'+(pat?(pat.t=='c'?' y π el <b>cono</b> del patio':' y π…τ los que dan al patio'):'')+(BM.some(x=>x)?'. La medianera <b>no tiene faldón</b>':''),st:.3,els:nm});
  /* 4 horizontales */
  const hz=[];F.forEach((f,i)=>{if(f.t=='c'){for(let k=1;k<=ZM;k++){const rk=f.r+k*f.Mc,cp=[];for(let t=0;t<=360;t+=2)cp.push(ad(f.C,[rk*Math.cos(t*DEG),rk*Math.sin(t*DEG)]));clip(cp,p=>Math.min(act(i,p),inB(p)+.01)).runs.forEach(ru=>hz.push(pl(ru,'ot',hz.length?GT:TMP)))}return}
   for(let c=Math.floor(f.h)+1;c<=ZM;c++){const b=ad(f.a,ml(f.n,(c-f.h)*M));clip(sample([sb(b,ml(f.d,700)),ad(b,ml(f.d,700))],2),p=>Math.min(act(i,p),inB(p)+.01)).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>3)hz.push(l(ru[0],ru[ru.length-1],'bt',hz.length?GT:TMP))})}});
@@ -525,19 +538,22 @@ function roof(cfg){
  const segs=[];
  for(let i=0;i<NF;i++)for(let j=i+1;j<NF;j++){if(F[i].t!='p'||F[j].t!='p')continue;const w=sb(F[i].n,F[j].n);if(ln(w)<1e-9)continue;
   const k=M*(F[j].h-F[i].h)+dot(F[i].n,F[i].a)-dot(F[j].n,F[j].a),p0=ml(w,k/dot(w,w)),d=nr([-w[1],w[0]]);
-  clip(sample([sb(p0,ml(d,1200)),ad(p0,ml(d,1200))],1),p=>Math.min(act(i,p),act(j,p),inB(p)+.01)).runs.forEach(ru=>{const A=ru[0],B=ru[ru.length-1];if(ln(sb(A,B))>3)segs.push({i,j,A,B})})}
+  clip(sample([sb(p0,ml(d,1200)),ad(p0,ml(d,1200))],1),p=>Math.min(act(i,p),act(j,p),inB(p)+.01)).runs.forEach(ru=>{const A=ru[0],B_=ru[ru.length-1];if(ln(sb(A,B_))>3)segs.push({i,j,A,B:B_})})}
  const cur_=[];
- if(pat&&pat.t=='c')OUT.forEach(i=>iso(p=>hF(i,p)-hF(n,p),600,600,3).forEach(L=>clip(L,p=>Math.min(.02-(hF(i,p)-sO(p)),inB(p)+.01)).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>4||ru.length>8)cur_.push(ru)})));
+ if(ci_>=0)OUT.forEach(i=>iso(p=>hF(i,p)-hF(ci_,p),600,600,3).forEach(L=>clip(L,p=>{const zk=zP(F[i].k,p);return Math.min(.02-(hF(i,p)-zk),zk-sO(p)+.02,inB(p)+.01)}).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>4||ru.length>8)cur_.push(ru)})));
  const onB=p=>inB(p)<1;
- const alS=segs.filter(s=>s.j<n&&F[s.i].h!=F[s.j].h&&(onB(s.A)||onB(s.B)));
- const coS=segs.filter(s=>s.j<n&&F[s.i].h==F[s.j].h&&(onB(s.A)||onB(s.B)));
- const vaS=segs.filter(s=>s.i>=n);
- const reS=segs.filter(s=>!alS.includes(s)&&!coS.includes(s)&&!vaS.includes(s));
- if(raised.length){const mk_=[];raised.forEach(i=>{const f=F[i];[(i+n-1)%n,(i+1)%n].forEach(j=>{const g=F[j];if(g.h>=f.h)return;const prev=j==(i+n-1)%n,vt=prev?V[i]:V[(i+1)%n],dd=prev?f.d:ml(f.d,-1),t=M*(f.h-g.h)/dot(dd,g.n),s=ad(vt,ml(dd,t)),u=prev?ml(g.d,-1):g.d;mk_.push(l(s,ad(s,ml(u,46)),'hl4',TMP),pt(s,'ptr',G),tx(ad(ad(s,ml(u,58)),[0,4]),fmt(f.h),'xr xs xk xc',G))})});
-  const Ls=raised.map(i=>LTR[i]).join(' y '),same=raised.every(i=>F[i].h==F[raised[0]].h);
-  S.push({cap:`${raised.length>1?'Los aleros '+Ls+' están más altos':'El alero '+Ls+' está '+fmt(F[raised[0]].h)+' m más alto'}: su limatesa <b>no sale de la esquina</b>. Sale de donde la <b>horizontal ${same?fmt(F[raised[0]].h):'de su misma cota'}</b> del faldón vecino corta a ese alero`,st:.6,els:[...mk_,...alS.map(s=>l(s.A,s.B,'hl'))]})}
- if(coS.length)S.push({cap:'Esquinas con los dos aleros a la misma cota: la limatesa es la <b>bisectriz</b> del ángulo de la esquina',st:.4,els:coS.map(s=>l(s.A,s.B,'hl'))});
- if(vaS.length)S.push({cap:'En las esquinas del patio (entrantes) salen <b>limahoyas</b>: por ahí baja el agua al patio',st:.4,els:vaS.map(s=>l(s.A,s.B,'b'))});
+ const cav=s=>{const m=md(s.A,s.B),d=nr(sb(s.B,s.A)),e=ml([-d[1],d[0]],3);return zR(ad(m,e))+zR(sb(m,e))-2*zR(m)>1e-3};
+ segs.forEach(s=>s.v=cav(s));
+ const touch=s=>onB(s.A)||onB(s.B);
+ const alS=segs.filter(s=>!s.v&&s.j<n&&F[s.i].h!=F[s.j].h&&touch(s));
+ const coS=segs.filter(s=>!s.v&&s.j<n&&F[s.i].h==F[s.j].h&&touch(s));
+ const vaS=segs.filter(s=>s.v);
+ const reS=segs.filter(s=>!s.v&&!alS.includes(s)&&!coS.includes(s));
+ if(raised.length){const mk_=[];raised.forEach(i=>{const f=BE[i];[(i+nb-1)%nb,(i+1)%nb].forEach(j=>{const g=BE[j];if(g.m||g.h>=f.h)return;const prev=j==(i+nb-1)%nb,vt=prev?B[i]:B[(i+1)%nb],dd=prev?f.d:ml(f.d,-1),dn=dot(dd,g.n);if(dn<.1)return;const t=M*(f.h-g.h)/dn;if(t>=f.L)return;const s=ad(vt,ml(dd,t)),u=prev?ml(g.d,-1):g.d;mk_.push(l(s,ad(s,ml(u,46)),'hl4',TMP),pt(s,'ptr',G),tx(ad(ad(s,ml(u,58)),[0,4]),fmt(f.h),'xr xs xk xc',G))})});
+  const Ls=uniq.join(' y '),same=raised.every(i=>BE[i].h==BE[raised[0]].h);
+  S.push({cap:`${uniq.length>1?'Los aleros '+Ls+' están más altos':'El alero '+Ls+' está '+fmt(BE[raised[0]].h)+' m más alto'}: su limatesa <b>no sale de la esquina</b>. Sale de donde la <b>horizontal ${same?fmt(BE[raised[0]].h):'de su misma cota'}</b> del faldón vecino corta a ese alero`,st:.6,els:[...mk_,...alS.map(s=>l(s.A,s.B,'hl'))]})}
+ if(coS.length)S.push({cap:'Esquinas salientes con los dos aleros a la misma cota: la limatesa es la <b>bisectriz</b> del ángulo',st:.4,els:coS.map(s=>l(s.A,s.B,'hl'))});
+ if(vaS.length)S.push({cap:'Esquinas <b>entrantes</b>'+(pat&&pat.t=='r'?' (y las del patio)':'')+': salen <b>limahoyas</b> (en azul), por donde baja el agua',st:.4,els:vaS.map(s=>l(s.A,s.B,'b'))});
  if(cur_.length){const cp=[];cur_.forEach(ru=>{for(let q=1;q<ru.length;q++){const a0=zR(ru[q-1]),a1=zR(ru[q]);for(let k=1;k<=ZM;k++)if((a0-k)*(a1-k)<0)cp.push(lerp(ru[q-1],ru[q],(k-a0)/(a1-a0)))}});
   S.push({cap:'Faldón plano con el cono: los cruces de <b>recta y circunferencia de la misma cota</b> dan puntos…',st:.25,els:cp.map(p=>pt(p,'pto',undefined,3.2))});
   S.push({cap:'…y al unirlos sale una <b>curva</b>: la arista entre el faldón plano y el cono',st:.8,els:cur_.map(ru=>pa(smooth(ru),'o'))})}
@@ -549,39 +565,43 @@ function roof(cfg){
  const visA=p=>{const z=zR(p);for(let y=Y0-1;y<p[1]-.5;y+=1.5){const q=[p[0],y];if(inB(q)>0&&zR(q)>z+.01)return false}return true};
  const elv=[l([X0,AB],[X1,AB],'w')];
  const spl=pts=>{let run=[],rv=null;pts.forEach((p,k)=>{const v=visA(p);if(rv!==null&&v!==rv){const m=lerp(pts[k-1],p,.5);run.push(m);elv.push(pl(run.map(az),rv?'e':'h',G));run=[m]}run.push(p);rv=v});if(run.length>1)elv.push(pl(run.map(az),rv?'e':'h',G))};
- F.slice(0,n).forEach(f=>{const N=Math.max(2,Math.ceil(f.L/3)),ps=[];for(let k=0;k<=N;k++)ps.push(ad(lerp(f.a,f.b,k/N),ml(f.n,.05)));spl(ps)});
+ BE.forEach(f=>{const N=Math.max(2,Math.ceil(f.L/3)),ps=[];for(let k=0;k<=N;k++)ps.push(ad(lerp(f.a,f.b,k/N),ml(f.n,.05)));spl(ps)});
  for(let k=0;k<=Math.ceil(mz);k++)elv.push(l([X0-16,AB-k*M],[X0-10,AB-k*M],'e',G),tx([X0-24,AB-k*M+4],k,'xs xm xc',G));
  segs.forEach(s=>{const ps=[];for(let k=0;k<=24;k++)ps.push(lerp(s.A,s.B,k/24));spl(ps)});
  cur_.forEach(ru=>spl(ru.filter((_,k)=>k%2==0||k==ru.length-1)));
  S.push({cap:'Alzado: sube cada vértice a <b>su cota</b> (1 m = M). Lo que queda detrás, a trazos',st:.3,els:[...vx.map(p=>l(p,az(p),'ref',GT)),...elv]});
  const top=Math.floor(AB-Math.ceil(mz)*M-30);
- return{vb:`${X0-80} ${top} ${X1-X0+120} ${Y1+25-top}`,shots:S,e:cfg.e};
+ return{vb:`${X0-80} ${top} ${X1-X0+120} ${Y1+25-top}`,shots:S,e:cfg.eFn?cfg.eFn(rTxt):cfg.e};
 }
 function sPat(){return roof({V:[[80,200],[440,200],[520,280],[520,540],[80,540]],HV:[1,0,0,0,0],pat:{t:'r',P:[[220,300],[360,300],[360,420],[220,420]]},lets:['A'],cap1:'Planta: edificio con <b>patio interior</b>. El alero <b>A</b> (arriba) está a <b>+1 m</b>; todos los demás, a cota 0'})}
 function sPatC(){return roof({V:[[80,540],[80,200],[480,200],[480,460],[400,540]],HV:[1,0,0,0,0],pat:{t:'c',C:[280,370],r:60,deg:60},lets:['A'],cap1:'Planta: <b>patio circular</b> con faldón cónico a 60º. El alero <b>A</b> (izquierda) está a <b>+1 m</b>; los demás, a cota 0'})}
 const rr=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 function sCubR(){
- const M=20,X0=80,Y0=200,w=ri(14,22),d=ri(11,16),C4=[[0,0],[w,0],[w,d],[0,d]],D4=[[1,0],[0,1],[-1,0],[0,-1]];
- let nch=0;const Vm=[];C4.forEach((p,k)=>{if(nch<2&&Math.random()<.35){const c=ri(2,Math.max(2,Math.floor(Math.min(w,d)/4)));nch++;Vm.push(sb(p,ml(D4[(k+3)%4],c)),ad(p,ml(D4[k],c)))}else Vm.push(p)});
- const n=Vm.length,Lm=Vm.map((p,i)=>ln(sb(Vm[(i+1)%n],p))),cand=Lm.map((_,i)=>i).filter(i=>Lm[i]>=5);
- const nR=Math.random()<.6?1:2,R=[];for(let t=0;t<60&&R.length<nR;t++){const i=pick(cand);if(!R.includes(i)&&!R.some(j=>(i-j+n)%n==1||(j-i+n)%n==1))R.push(i)}
- R.sort((a,b)=>a-b);
- const HV=Vm.map((_,i)=>R.includes(i)?(Lm[i]>=8?pick([1,1,2]):1):0);
- const rot=a=>a.slice(R[0]).concat(a.slice(0,R[0])),Vr=rot(Vm),HVr=rot(HV);
- const V=Vr.map(p=>[X0+p[0]*M,Y0+p[1]*M]);
- const cen=ml(Vm.reduce((s,p)=>ad(s,p),[0,0]),1/n);
- const ed=Vm.map((a,i)=>{const b=Vm[(i+1)%n],dd=nr(sb(b,a));let q=[-dd[1],dd[0]];if(dot(sb(cen,a),q)<0)q=ml(q,-1);return{a,q}});
- const dB=p=>Math.min(...ed.map(e=>dot(sb(p,e.a),e.q)));
- const ty=pick(['c','c','c','r','r',null]);let pat=null,ptx='No tiene patio.';
- if(ty=='c'){const r=pick([2,2.5,3,3.5]);for(let t=0;t<80&&!pat;t++){const c=[ri(1,w-1),ri(1,d-1)];if(dB(c)>=r+3)pat={t:'c',C:[X0+c[0]*M,Y0+c[1]*M],r:r*M,deg:pick([45,60,60])}}
-  if(pat)ptx=`Tiene un <b>patio circular</b> de ${fmt(2*r)} m de diámetro; su faldón es un <b>cono a ${pat.deg}º</b>.`}
- if(ty=='r'){const a=ri(3,6),b=ri(3,5);for(let t=0;t<80&&!pat;t++){const x=ri(1,w-a-1),y=ri(1,d-b-1),P=[[x,y],[x+a,y],[x+a,y+b],[x,y+b]];if(P.every(p=>dB(p)>=3))pat={t:'r',P:P.map(p=>[X0+p[0]*M,Y0+p[1]*M])}}
-  if(pat)ptx=`Tiene un <b>patio rectangular</b> de ${a} × ${b} m (faldones a 45º).`}
- const lets=['A','B'],rl=[];HVr.forEach(h=>{if(h)rl.push(`<b>${lets[rl.length]}</b> (+${h} m)`)});
- const e=`E 1:100 · cuadrícula de 1 m. Faldones planos a 45º. Todos los aleros están a cota 0 excepto ${rl.length>1?'los aleros '+rl.join(' y '):'el alero '+rl[0]}. ${ptx} Resuelve la cubierta en planta y dibuja el alzado visto desde el norte.`;
- return roof({V,HV:HVr,pat,lets,grid:1,e,cap1:'Datos (cuadrícula de 1 m). <b>Cópialo y resuélvelo tú</b>; luego dale a Play para comprobarlo'});
+ const M=20,X0=80,Y0=200,R_=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+ const ty=pick(['L','T','X','L','T','X','R']);let w,d,Bm,P;
+ if(ty=='L'){w=ri(15,22);d=ri(12,16);const a=ri(6,9),b=ri(6,9);Bm=[[0,0],[w,0],[w,a],[b,a],[b,d],[0,d]];P=[R_(0,0,w,a),R_(0,0,b,d)]}
+ else if(ty=='T'){w=ri(16,22);d=ri(12,16);const a=ri(6,8),b=ri(6,9),s=ri(3,w-b-3);Bm=[[0,0],[w,0],[w,a],[s+b,a],[s+b,d],[s,d],[s,a],[0,a]];P=[R_(0,0,w,a),R_(s,0,s+b,d)]}
+ else if(ty=='X'){w=ri(17,22);d=ri(14,16);const a=ri(6,8),t=ri(3,d-a-3),b=ri(6,9),s=ri(3,w-b-3);Bm=[[s,0],[s+b,0],[s+b,t],[w,t],[w,t+a],[s+b,t+a],[s+b,d],[s,d],[s,t+a],[0,t+a],[0,t],[s,t]];P=[R_(0,t,w,t+a),R_(s,0,s+b,d)]}
+ else{w=ri(14,22);d=ri(11,16);const C4=[[0,0],[w,0],[w,d],[0,d]],D4=[[1,0],[0,1],[-1,0],[0,-1]];let nch=0;Bm=[];C4.forEach((p,k)=>{if(nch<2&&Math.random()<.4){const c=ri(2,Math.max(2,Math.floor(Math.min(w,d)/4)));nch++;Bm.push(sb(p,ml(D4[(k+3)%4],c)),ad(p,ml(D4[k],c)))}else Bm.push(p)});P=[Bm]}
+ if(ty!='R'){const fx=Math.random()<.5,fy=Math.random()<.5,f=p=>[fx?w-p[0]:p[0],fy?d-p[1]:p[1]];Bm=Bm.map(f);P=P.map(r=>r.map(f))}
+ const nb=Bm.length,Lm=Bm.map((p,i)=>ln(sb(Bm[(i+1)%nb],p)));
+ const area=Bm.reduce((s,p,i)=>{const q=Bm[(i+1)%nb];return s+p[0]*q[1]-q[0]*p[1]},0),sg=Math.sign(area);
+ const convex=i=>{const a=Bm[(i+nb-1)%nb],b=Bm[i],c=Bm[(i+1)%nb];return Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))==sg};
+ const BM=Bm.map(()=>0),BH=Bm.map(()=>0);
+ if(ty!='R'&&Math.random()<.55){const mc=Lm.map((_,i)=>i).filter(i=>convex(i)&&convex((i+1)%nb)&&Lm[i]<=10);if(mc.length)BM[pick(mc)]=1}
+ const cand=Lm.map((_,i)=>i).filter(i=>Lm[i]>=5&&!BM[i]);
+ const nR=Math.random()<.5?1:2;for(let t=0;t<60&&BH.filter(h=>h).length<nR;t++){const i=pick(cand);if(!BH[i]&&!BH[(i+1)%nb]&&!BH[(i+nb-1)%nb])BH[i]=pick([.5,1,1,1.5])}
+ const PEm=P.map(edgesIn);
+ for(let it=0;it<2;it++)PEm.forEach(es=>es.forEach(e=>{const ov=Bm.map((a,j)=>j).filter(j=>colOv(e.a,e.b,Bm[j],Bm[(j+1)%nb]));const h=Math.max(0,...ov.map(j=>BH[j]));ov.forEach(j=>{if(!BM[j])BH[j]=h})}));
+ const dIn=p=>Math.max(...PEm.map(es=>Math.min(...es.map(e=>dot(sb(p,e.a),e.n)))));
+ const tp=Math.random();let pat=null,ptx='No tiene patio.';const px=p=>[X0+p[0]*M,Y0+p[1]*M];
+ if(tp<.75){for(const r of[pick([2,2.5,3]),2,1.5]){const ok=[];for(let x=1;x<w;x++)for(let y=1;y<d;y++)if(dIn([x,y])>=r+2)ok.push([x,y]);if(ok.length){const c=pick(ok),deg=pick([60,60,45]);pat={t:'c',C:px(c),r:r*M,deg};ptx=`Tiene un <b>patio circular</b> de ${fmt(2*r)} m de diámetro; su faldón es un <b>cono a ${deg}º</b>.`;break}}}
+ if(!pat&&tp<.95){const a=ri(3,5),b=ri(3,4);const ok=[];for(let x=1;x<w-a;x++)for(let y=1;y<d-b;y++){const Q=[[x,y],[x+a,y],[x+a,y+b],[x,y+b]];if(PEm.some(es=>Q.every(q=>Math.min(...es.map(e=>dot(sb(q,e.a),e.n)))>=2.5)))ok.push(Q)}if(ok.length){pat={t:'r',P:pick(ok).map(px)};ptx=`Tiene un <b>patio rectangular</b> de ${a} × ${b} m (faldones a 45º).`}}
+ const forma={L:'en <b>L</b>',T:'en <b>T</b>',X:'en <b>cruz</b>',R:'poligonal'}[ty],med=BM.some(x=>x);
+ return roof({B:Bm.map(px),BH,BM,pieces:P.map(r=>r.map(px)),pat,grid:1,
+  eFn:rt=>`E 1:100 · cuadrícula de 1 m. Planta ${forma}. Faldones planos a 45º. Todos los aleros están a cota 0 excepto ${rt.length>1?'los aleros '+rt.join(' y '):'el alero '+rt[0]}.${med?' El lado rayado es <b>medianera</b> (pared con el vecino: no tiene alero ni faldón).':''} ${ptx} Resuelve la cubierta en planta y dibuja el alzado visto desde el norte.`,
+  cap1:'Datos (cuadrícula de 1 m). <b>Cópialo y resuélvelo tú</b>; luego dale a Play para comprobarlo'});
 }
-
 const SCN=[
  {id:'cubo',n:'Cubo: sección hexagonal',u:'el ejercicio de la foto',f:sCubo,e:'De un cubo se da su <b>sección típica</b> (hexágono regular 1–6 de centro O) en alzado y planta. El lado 1–2 está en la cara ABCD. Halla: a) la arista; b) la diagonal; c) las proyecciones del cubo; d) inclinación y pendiente de ABCD; e) la sección en verdadera magnitud.'},
  {id:'octaedro',n:'Octaedro: sección plana',u:'tipo examen (mismo método que el cubo)',f:sOcta,e:'Un octaedro regular de arista a tiene una diagonal vertical y apoya el vértice F en el PH; el cuadrado ABCD está girado 20º. Se corta con el plano proyectante vertical α, inclinado 30º, que pasa por su centro. Halla: a) las proyecciones del octaedro; b) la sección en alzado y en planta; c) la sección en verdadera magnitud.'},
