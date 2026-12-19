@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Láminas resueltas paso a paso</title>
+<meta name="claude:search" content="Reproductor de animaciones para estudiar Expresión Gráfica: cada ejercicio se dibuja solo, trazo a trazo, como un vídeo de pizarra. Incluye la sección hexagonal de un cubo en diédrico con cambio de plano, y en planos acotados una explanación, una tubería con pendiente sobre curvas de nivel con su perfil, una carretera con conos de talud, una cubierta con faldón cónico y su alzado, y una vena mineral sobre un plano topográfico con afloramientos. También hay un octaedro con sección y desarrollo, cubiertas con patio rectangular o circular y aleros a distinta cota, y generadores de cubiertas y tuberías aleatorias para practicar. Cada ejercicio trae su enunciado y tiene play, pausa, pasos, velocidad y una frase corta por paso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9a9a9a);--rule:light-dark(#dcdcdc,#333);--pan:light-dark(#f2f2f2,#1a1a1a);--red:light-dark(#e4002b,#ff4d6a);--blue:light-dark(#1f5fbf,#6ea4ff);--grn:light-dark(#0f8a4f,#3fcf8a);--org:light-dark(#d96c00,#ffa040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{padding:22px max(4vw,16px) 10px;max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;font-stretch:112%;font-weight:800;margin:0 0 6px}
+header p{margin:0;color:var(--mut);font-size:17px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px);max-width:1180px;margin:0 auto}
+.tabs button{flex:none}
+main{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 30px}
+.board{border:2px solid var(--ink);background:var(--bg)}
+#svg{display:block;width:100%;height:auto;max-height:66vh}
+.cap{display:flex;gap:14px;align-items:baseline;padding:14px 2px 4px;min-height:80px}
+.cap .n{font-weight:800;color:var(--red);font-size:17px;flex:none;font-variant-numeric:tabular-nums}
+.cap p{font-size:clamp(19px,2.5vw,25px);font-weight:650;line-height:1.25;margin:0}
+.bar{display:flex;gap:3px}
+.bar button{flex:1;min-height:26px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
+.bar span{display:block;height:8px;width:100%;background:var(--rule);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button[aria-pressed=true],button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button svg{width:18px;height:18px;fill:currentColor}
+.uses{margin-left:auto;color:var(--mut);font-size:15px}
+.uses b{color:var(--ink)}
+/* dibujo */
+.e{stroke:var(--ink);stroke-width:1.7;fill:none}
+.e2{stroke:var(--ink);stroke-width:1.2;fill:none;opacity:.55}
+.th{stroke:var(--ink);stroke-width:.8;fill:none;opacity:.4}
+.w{stroke:var(--ink);stroke-width:3.4;fill:none}
+.h{stroke:var(--ink);stroke-width:1.1;fill:none;stroke-dasharray:5 4;opacity:.65}
+.ref{stroke:var(--mut);stroke-width:.9;fill:none;stroke-dasharray:2 3}
+.hl{stroke:var(--red);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.hl4{stroke:var(--red);stroke-width:4.5;fill:none;stroke-linecap:round}
+.hf{fill:var(--red);opacity:.2;stroke:none}
+.g{stroke:var(--grn);stroke-width:2.6;fill:none}
+.gt{stroke:var(--grn);stroke-width:1.2;fill:none}
+.gf{fill:var(--grn);stroke:none}
+.b{stroke:var(--blue);stroke-width:2.4;fill:none}
+.bt{stroke:var(--blue);stroke-width:1.2;fill:none}
+.bf{fill:var(--blue);stroke:none}
+.o{stroke:var(--org);stroke-width:2.8;fill:none;stroke-linejoin:round}
+.ot{stroke:var(--org);stroke-width:1.2;fill:none}
+.of{fill:var(--org);stroke:none}
+.f1{fill:var(--blue);stroke:none}.f2{fill:var(--org);stroke:none}
+.pt{fill:var(--ink)}.ptr{fill:var(--red)}.pto{fill:var(--org)}.ptg{fill:var(--grn)}.ptb{fill:var(--blue)}
+text{fill:var(--ink);font:600 13px Archivo,sans-serif}
+text.xc{text-anchor:middle}
+text.xr{fill:var(--red)}text.xg{fill:var(--grn)}text.xb{fill:var(--blue)}text.xo{fill:var(--org)}text.xm{fill:var(--mut);font-weight:500}
+text.xs{font-size:11px}
+text.xk{paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}
+.hd{stroke:var(--red);stroke-width:2.6;fill:none;stroke-dasharray:7 5}
+.bgf{fill:var(--bg);stroke:none}
+.gr{stroke:var(--mut);stroke-width:.6;fill:none}
+[hidden]{display:none!important}
+.enun{border-left:4px solid var(--red);background:var(--pan);padding:10px 14px;margin:0 0 12px;font-size:16px;line-height:1.45}text.xl{font-size:17px;font-weight:800}
+</style>
+</head>
+<body>
+<header>
+<h1>Las láminas, dibujándose solas</h1>
+<p>Elige un ejercicio y dale al play. Pausa cuando quieras y repite el paso que no entiendas.</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="Ejercicios"></nav>
+<main>
+<p class="enun" id="enun"></p>
+<div class="board"><svg id="svg" viewBox="0 0 600 540" role="img" aria-label="Animación del ejercicio"></svg></div>
+<div class="cap" aria-live="polite"><span class="n" id="num"></span><p id="cap"></p></div>
+<div class="bar" id="bar"></div>
+<div class="ctl">
+<button id="bRe" type="button" aria-label="Desde el principio"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+<button id="bPrev" type="button" aria-label="Paso anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button id="bPlay" type="button" class="pri" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="icPlay"><path d="M7 4v16l13-8z"/></svg><span id="tPlay">Play</span></button>
+<button id="bNext" type="button" aria-label="Paso siguiente"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+<button id="bSpd" type="button" aria-label="Velocidad">1×</button>
+<button id="bNew" type="button" hidden><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Otra aleatoria</button>
+<span class="uses" id="uses"></span>
+</div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const NS='http://www.w3.org/2000/svg';
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const r1=v=>Math.round(v*10)/10;
+/* vectores */
+const ad=(a,b)=>[a[0]+b[0],a[1]+b[1]],sb=(a,b)=>[a[0]-b[0],a[1]-b[1]],ml=(a,s)=>[a[0]*s,a[1]*s],ln=a=>Math.hypot(a[0],a[1]),nr=a=>{const l=ln(a);return l<1e-9?[0,-1]:ml(a,1/l)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1],md=(a,b)=>ml(ad(a,b),.5),lerp=(a,b,t)=>ad(a,ml(sb(b,a),t));
+const a3=(a,b)=>a.map((x,i)=>x+b[i]),s3=(a,b)=>a.map((x,i)=>x-b[i]),m3=(a,s)=>a.map(x=>x*s),d3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const DEG=Math.PI/180;
+const bis=(f,a,b)=>{let fa=f(a);for(let i=0;i<50;i++){const m=(a+b)/2,fm=f(m);if((fm<0)===(fa<0)){a=m;fa=fm}else b=m}return (a+b)/2};
+const inter=(p,r,q,s)=>{const cr=r[0]*s[1]-r[1]*s[0],qp=sb(q,p);const t=(qp[0]*s[1]-qp[1]*s[0])/cr,u=(qp[0]*r[1]-qp[1]*r[0])/cr;return{t,u,P:ad(p,ml(r,t))}};
+const tang=(P,C,r)=>{const v=sb(P,C),L=ln(v),t0=Math.atan2(v[1],v[0]),b=Math.acos(r/L);return[t0+b,t0-b].map(t=>ad(C,[r*Math.cos(t),r*Math.sin(t)]))};
+const sample=(path,step)=>{const out=[path[0]];for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],n=Math.max(1,Math.ceil(ln(sb(b,a))/step));for(let k=1;k<=n;k++)out.push(lerp(a,b,k/n))}return out};
+const clip=(pts,f)=>{const runs=[],roots=[];let cur=null,pv=null,fp=0;for(const p of pts){const v=f(p);if(pv){if((fp>=0)!==(v>=0)){const r=lerp(pv,p,fp/(fp-v));roots.push(r);if(cur){cur.push(r);runs.push(cur);cur=null}else cur=[r]}}if(v>=0){if(!cur)cur=[];cur.push(p)}pv=p;fp=v}if(cur)runs.push(cur);return{runs:runs.filter(r=>r.length>1),roots}};
+const smooth=ps=>{const f=p=>r1(p[0])+' '+r1(p[1]);let d='M'+f(ps[0]);for(let i=0;i<ps.length-1;i++){const p0=ps[i-1]||ps[i],p1=ps[i],p2=ps[i+1],p3=ps[i+2]||p2;d+=' C'+f(ad(p1,ml(sb(p2,p0),1/6)))+' '+f(sb(p2,ml(sb(p3,p1),1/6)))+' '+f(p2)}return d};
+/* elementos */
+const P=ps=>ps.map(p=>r1(p[0])+','+r1(p[1])).join(' ');
+const l=(p,q,c='e',o)=>({k:'line',a:{x1:r1(p[0]),y1:r1(p[1]),x2:r1(q[0]),y2:r1(q[1])},c,o});
+const pl=(ps,c='e',o)=>({k:'polyline',a:{points:P(ps)},c,o});
+const pg=(ps,c='e',o)=>({k:'polygon',a:{points:P(ps)},c,o});
+const fl=(ps,c='hf',op=.2,o)=>({k:'polygon',a:{points:P(ps),style:'opacity:'+op},c,o,fade:1,op});
+const ci=(p,r,c='e',o)=>({k:'circle',a:{cx:r1(p[0]),cy:r1(p[1]),r:r1(r)},c,o});
+const pa=(d,c='e',o)=>({k:'path',a:{d},c,o});
+const ar=(p,r,t0,t1,c='hl',o)=>{const A=ad(p,[r*Math.cos(t0*DEG),r*Math.sin(t0*DEG)]),B=ad(p,[r*Math.cos(t1*DEG),r*Math.sin(t1*DEG)]);return pa(`M${r1(A[0])} ${r1(A[1])} A${r} ${r} 0 ${Math.abs(t1-t0)>180?1:0} ${t1>t0?1:0} ${r1(B[0])} ${r1(B[1])}`,c,o)};
+const tx=(p,s,c='',o)=>({k:'text',a:{x:r1(p[0]),y:r1(p[1])},c,txt:String(s),fade:1,o});
+const pt=(p,c='pt',o,r=3.6)=>({k:'circle',a:{cx:r1(p[0]),cy:r1(p[1]),r},c,fade:1,o});
+const lab=(p,c,s,cls='',d=15)=>tx(ad(ad(p,ml(nr(sb(p,c)),d)),[0,4]),s,cls+' xc');
+const G={g:1},TMP={tmp:1},GT={g:1,tmp:1};
+
+/* ================= CUBO ================= */
+function sCubo(){
+ const S=[];
+ const V3={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]};
+ const pr=v=>[250+200*(v[0]-.35*v[1]),430-200*(v[2]+.3*v[1])];
+ const ED=['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'];
+ const HX=['BC','CD','DH','HE','EF','FB'];
+ const mid3=e=>m3(a3(V3[e[0]],V3[e[1]]),.5);
+ const cen=pr([.5,.5,.5]);
+ S.push({cap:'Un plano corta el cubo. ¿Qué figura sale?',els:[...ED.map(e=>l(pr(V3[e[0]]),pr(V3[e[1]]),e.includes('C')?'h':'e')),...Object.keys(V3).map(k=>lab(pr(V3[k]),cen,k,'',16))]});
+ const O3=pr([.5,.5,.5]);
+ S.push({cap:'El plano es <b>perpendicular a la diagonal AG</b> y pasa por el centro O',els:[l(pr(V3.A),pr(V3.G),'g'),pt(O3),tx(ad(O3,[-18,-6]),'O')]});
+ const hp=HX.map(e=>pr(mid3(e)));
+ S.push({cap:'Corta 6 aristas, cada una <b>por su punto medio</b>',st:1,els:hp.flatMap((p,i)=>[pt(p,'ptr'),lab(p,O3,i+1,'xr',14)])});
+ S.push({cap:'Sale un <b>hexágono regular</b>. No es un octógono: el cubo solo tiene 6 caras',els:[pg(hp,'hl'),fl(hp)]});
+
+ /* geometría real en diédrico */
+ const a=100,dd=a*Math.SQRT2,t=dd/2,phi=-15*DEG,al=35*DEG;
+ const u=[Math.cos(phi),Math.sin(phi),0],n=[-Math.sin(phi),Math.cos(phi),0],z=[0,0,1];
+ const q=a3(m3(n,Math.cos(al)),m3(z,Math.sin(al))),e3u=a3(m3(n,-Math.sin(al)),m3(z,Math.cos(al)));
+ const e1=m3(s3(q,u),a/Math.SQRT2),e2=m3(a3(q,u),a/Math.SQRT2),e3=m3(e3u,a);
+ const O=[200,150,125];
+ const A=s3(O,m3(a3(a3(e1,e2),e3),.5));
+ const W={A,B:a3(A,e1),C:a3(a3(A,e1),e2),D:a3(A,e2),E:a3(A,e3),F:a3(a3(A,e1),e3),G:a3(a3(a3(A,e1),e2),e3),H:a3(a3(A,e2),e3)};
+ const LT=270,alz=p=>[p[0],LT-p[2]],pla=p=>[p[0],LT+p[1]];
+ const u2=[u[0],u[1]],n2=[n[0],n[1]],Q0=ad(pla(O),ml(u2,105));
+ const foot=p=>{const pp=pla(p);return ad(pp,ml(u2,dot(sb(Q0,pp),u2)))};
+ const nv=p=>ad(foot(p),ml(u2,p[2]));
+ const HW=HX.map(e=>m3(a3(W[e[0]],W[e[1]]),.5));
+ const NF={ABCD:m3(e3,-1),EFGH:e3,ABFE:m3(e2,-1),DCGH:e2,ADHE:m3(e1,-1),BCGF:e1};
+ const vis=(e,v)=>Object.keys(NF).filter(f=>f.includes(e[0])&&f.includes(e[1])).some(f=>d3(NF[f],v)>1e-6);
+ const edges=(proj,v)=>ED.map(e=>l(proj(W[e[0]]),proj(W[e[1]]),vis(e,v)?'e':'h'));
+ const hA=HW.map(alz),hP=HW.map(pla),OA=alz(O),OP=pla(O);
+ S.push({clear:1,cap:'Datos del examen: el hexágono en <b>alzado</b> y <b>planta</b>',st:.35,els:[
+  l([20,LT],[255,LT],'e'),tx([22,LT-6],'LT','xm'),
+  ...HW.map((p,i)=>l(alz(p),pla(p),'ref',GT)),
+  pg(hA,'hl'),fl(hA),...hA.map((p,i)=>lab(p,OA,(i+1)+"''",'xr',14)),pt(OA),tx(ad(OA,[6,-6]),"O''"),
+  pg(hP,'hl'),fl(hP),...hP.map((p,i)=>lab(p,OP,(i+1)+"'",'xr',14)),pt(OP),tx(ad(OP,[6,-6]),"O'")]});
+ S.push({cap:"1''2'' es paralela a la LT → <b>1'2' está en verdadera magnitud: es t</b>",els:[l(hA[0],hA[1],'hl4'),l(hP[0],hP[1],'hl4'),tx(ad(md(hP[0],hP[1]),[10,14]),'t','xr xl')]});
+ const As=[370,140],Ms=[370+t,140],Cs=[370+dd,140],top=[370+dd/2,140-dd/2],bot=[370+dd/2,140+dd/2],Gs=[Cs[0],140-a];
+ S.push({cap:'Aparte, lleva t dos veces: <b>diagonal de cara d = 2t</b>',st:1,els:[l(As,Ms,'hl4'),pt(As),pt(Ms,'pt',G),tx(ad(md(As,Ms),[0,-8]),'t','xr xc'),l(Ms,Cs,'hl4'),pt(Cs),tx(ad(md(Ms,Cs),[0,-8]),'t','xr xc'),tx([370+dd/2,165],'d = 2t','xg xc')]});
+ S.push({cap:'Cuadrado con esa diagonal: su lado es la <b>arista a</b>',els:[ci(md(As,Cs),dd/2,'ref'),l([top[0],top[1]-8],[bot[0],bot[1]+8],'ref',G),pg([As,top,Cs,bot],'e'),tx(ad(md(top,Cs),[8,-2]),'a','xl'),tx(ad(md(As,bot),[-16,12]),'a','xl')]});
+ S.push({cap:'Triángulo con catetos a y d: la hipotenusa es la <b>diagonal del cubo D</b>',els:[l(Cs,Gs,'e'),pa(`M${Cs[0]-10} 140 L${Cs[0]-10} 130 L${Cs[0]} 130`,'e2',G),tx(ad(md(Cs,Gs),[8,4]),'a','xl'),l(As,Gs,'g'),tx(ad(md(As,Gs),[-26,-14]),'D','xg xl')]});
+ const L1a=sb(Q0,ml(n2,130)),L1b=ad(Q0,ml(n2,150));
+ S.push({cap:"Cambio de plano: <b>LT₁ perpendicular a 1'2'</b>",els:[l(hP[0],ad(hP[0],ml(u2,150)),'ref',TMP),l(L1a,L1b,'e'),tx(ad(L1b,[6,-4]),'LT₁','xm')]});
+ const hN=HW.map(nv),ON=nv(O);
+ let ex=[0,3];
+ S.push({cap:'Lleva las cotas a la vista nueva: <b>el hexágono se ve de canto</b>',st:.4,els:[...HW.map(p=>pl([pla(p),foot(p),nv(p)],'ref',GT)),l(hN[0],hN[3],'hl4'),pt(ON),lab(hN[0],ON,'1₁≡2₁','xr',22),lab(hN[3],ON,'4₁≡5₁','xr',22),tx(ad(ON,[8,14]),'O₁','')]});
+ const A1=nv(W.A),G1=nv(W.G),C1=nv(W.C),E1=nv(W.E),B1=nv(W.B),F1=nv(W.F);
+ S.push({cap:'Por O₁, perpendicular: <b>D/2 a cada lado</b> → A₁ y G₁',els:[l(ON,A1,'g'),l(ON,G1,'g',G),pt(A1),pt(G1,'pt',G),lab(A1,ON,'A₁','',14),lab(G1,ON,'G₁','',14)]});
+ const nvv=[-u[0],-u[1],0];
+ S.push({cap:'Rectángulo a × d (el azul de la foto): <b>B₁≡D₁ y F₁≡H₁</b>',st:.45,els:[pg([A1,C1,G1,E1],'b'),fl([A1,C1,G1,E1],'bf',.1,G),...edges(nv,nvv),pt(B1,'ptb'),pt(F1,'ptb',G),lab(C1,ON,'C₁','xb',14),lab(E1,ON,'E₁','xb',14),tx(ad(B1,[8,12]),'B₁≡D₁','xb'),tx(ad(F1,[-60,-6]),'F₁≡H₁','xb')]});
+ const cP=pla(O),cA=alz(O);
+ S.push({cap:'Vuelve a la <b>planta</b>: líneas paralelas a 1\'2\'',st:.3,els:[...['A','C','E','G','B','F'].map(k=>pl([nv(W[k]),foot(W[k]),pla(W[k])],'ref',GT)),...['D','H'].map(k=>l(foot(W[k]),pla(W[k]),'ref',GT)),...edges(pla,[0,0,1]),...Object.keys(W).map(k=>lab(pla(W[k]),cP,k+"'",'xs',12))]});
+ S.push({cap:'Sube las cotas al <b>alzado</b> y repasa vistas y ocultas',st:.3,els:[...Object.keys(W).map(k=>l(pla(W[k]),alz(W[k]),'ref',GT)),...edges(alz,[0,1,0]),...Object.keys(W).map(k=>lab(alz(W[k]),cA,k+"''",'xs',12))]});
+ const X=inter(A1,sb(C1,A1),Q0,n2).P;const far=ln(sb(C1,X))>ln(sb(A1,X))?C1:A1;const d1=nr(sb(far,X));const d0=dot(n2,d1)>0?n2:ml(n2,-1);
+ const t0=Math.atan2(d0[1],d0[0])/DEG;let t1=Math.atan2(d1[1],d1[0])/DEG;if(t1-t0>180)t1-=360;if(t0-t1>180)t1+=360;
+ S.push({cap:'La cara ABCD se ve de canto: <b>inclinación α = 35º</b>, pendiente tg α ≈ 70 %',els:[l(X,far,'hl'),ar(X,46,t0,t1,'hl4'),tx(ad(X,ad(ml(nr(ad(d0,d1)),28),[-5,5])),'α','xr xl')]});
+ const c=[300,270],R=150,hv=[...Array(6)].map((_,i)=>ad(c,[R*Math.cos((i*60-120)*DEG),R*Math.sin((i*60-120)*DEG)]));
+ S.push({clear:1,cap:'Sección en VM: <b>radio = t</b> y llevas t seis veces con el compás',st:.7,els:[l(c,hv[0],'g'),tx(ad(md(c,hv[0]),[10,0]),'R = t','xg'),ci(c,R,'ref'),pt(c),...hv.flatMap((p,i)=>[ar(p,R,i*60-8,i*60+8,'ref'),pt(p,'ptr',G)]),pg(hv,'hl'),fl(hv),...hv.map((p,i)=>lab(p,c,i+1,'xr',16))]});
+ S.push({cap:'Resumen: <b>a = t·√2</b> · <b>D = a·√3</b> · vértices en los puntos medios',els:[]});
+ return{vb:'0 0 600 540',shots:S};
+}
+
+/* ================= EXPLANACIÓN ================= */
+function sExp(){
+ const S=[],k=22,Y0=230,AM=18,w=.012,ph=.5;
+ const zt=p=>50+(Y0+AM*Math.sin(w*p[0]+ph)-p[1])/k;
+ const cy=(c,x)=>Y0+AM*Math.sin(w*x+ph)-k*(c-50);
+ const x0=200,x1=400,y0=170,y1=290,Md=8,Mt=12,C=[300,230];
+ const cont=[],labs=[];
+ for(let c=40;c<=60;c++){const ps=[];for(let x=0;x<=600;x+=10)ps.push([x,cy(c,x)]);cont.push(pl(ps,c%5?'th':'e2'));if(c%2==0)labs.push(tx([584,cy(c,584)-3],c,'xs xm xc',G))}
+ S.push({cap:'El terreno: <b>curvas de nivel</b> cada 1 m (sube hacia arriba)',st:.1,els:[...cont,...labs]});
+ S.push({cap:'La plataforma, horizontal a <b>cota 50</b>',els:[pg([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],'w'),tx([250,y1-8],'cota 50','xc')]});
+ const p50=[];for(let x=x0;x<=x1;x+=5)p50.push([x,cy(50,x)]);
+ const pL=p50[0],pR=p50[p50.length-1];
+ S.push({cap:'<b>Línea de paso</b>: la curva 50 dentro de la plataforma',els:[pl(p50,'hl4'),pt(pL,'ptr',G),pt(pR,'ptr',G),tx(ad(pR,[8,4]),'línea de paso','xr')]});
+ S.push({cap:'Arriba el terreno está más alto → <b>desmonte</b>. Abajo → <b>terraplén</b>',els:[fl([[x0,y0],[x1,y0],...p50.slice().reverse()],'of',.25),tx([300,200],'desmonte','xo xc xl',G),fl([...p50,[x1,y1],[x0,y1]],'gf',.22),tx([300,275],'terraplén','xg xc xl',G)]});
+ const ex=360,esc=[l([ex,y0],[ex,y0-6*Md],'e'),l([ex,y1],[ex,y1+6*Mt],'e',G)];
+ for(let j=1;j<=6;j++){esc.push(pt([ex,y0-j*Md],'pto',G,2.4),pt([ex,y1+j*Mt],'ptg',G,2.4));if(j%2==0)esc.push(tx([ex+6,y0-j*Md+4],50+j,'xs xo',G),tx([ex+6,y1+j*Mt+4],50-j,'xs xg',G))}
+ S.push({cap:'Escalas de pendiente: <b>cada M sube (o baja) 1 m</b>',st:.3,els:esc});
+ const dE=[],dR=[];
+ for(let j=1;j<=12;j++){const c=50+j,o=j*Md;const r=clip(sample([[x0-o,y1],[x0-o,y0-o],[x1+o,y0-o],[x1+o,y1]],2),p=>zt(p)-c);r.runs.forEach((ru,i)=>dE.push(pl(ru,'ot',i?G:undefined)));dR.push(...r.roots)}
+ S.push({cap:'Horizontales del desmonte: <b>paralelas a los bordes</b>, cada M',st:.35,els:dE});
+ const cor=(P0,dir,M,sg)=>{const s=bis(s=>zt(ad(P0,ml(dir,s)))-(50+sg*s/M),0,300);return ad(P0,ml(dir,s))};
+ const cTL=cor([x0,y0],[-1,-1],Md,1),cTR=cor([x1,y0],[1,-1],Md,1);
+ const cheb=p=>Math.max(x0-p[0],p[0]-x1,p[1]-y1,y0-p[1],0);
+ const ray=(ty,a0)=>{const out=[];for(let a=a0;a<a0+360;a+=1.5){const d=[Math.cos(a*DEG),Math.sin(a*DEG)];const t=Math.min(100/Math.abs(d[0]||1e-9),60/Math.abs(d[1]||1e-9));const P0=ad(C,ml(d,t));const isCut=zt(P0)>50;if(isCut!==(ty=='cut'))continue;const M=isCut?Md:Mt,sg=isCut?1:-1;const g=r=>{const p=ad(P0,ml(d,r));return zt(p)-(50+sg*cheb(p)/M)};out.push(ad(P0,ml(d,bis(g,0,400))))}return out};
+ const BD=[pL,...ray('cut',0),pR];
+ S.push({cap:'Cada horizontal se corta con la <b>curva de su misma cota</b>',st:.25,els:dR.map(p=>pt(p,'pto'))});
+ S.push({cap:'Une los puntos: <b>pie del desmonte</b>. En las esquinas, aristas a 45º',els:[l([x0,y0],cTL,'o'),l([x1,y0],cTR,'o',G),pa(smooth(BD),'o')]});
+ const tE=[],tR=[];
+ for(let j=1;j<=12;j++){const c=50-j,o=j*Mt;const r=clip(sample([[x0-o,y0],[x0-o,y1+o],[x1+o,y1+o],[x1+o,y0]],2),p=>c-zt(p));r.runs.forEach((ru,i)=>tE.push(pl(ru,'gt',i?G:undefined)));tR.push(...r.roots)}
+ S.push({cap:'Lo mismo en el terraplén: horizontales que <b>bajan</b>',st:.35,els:tE});
+ const cBL=cor([x0,y1],[-1,1],Mt,-1),cBR=cor([x1,y1],[1,1],Mt,-1);
+ const BT=[pR,...ray('fill',-180),pL];
+ S.push({cap:'Corta con las curvas de igual cota',st:.25,els:tR.map(p=>pt(p,'ptg'))});
+ S.push({cap:'Une: <b>pie del terraplén</b>. Las dos curvas acaban en la línea de paso',els:[l([x0,y1],cBL,'g'),l([x1,y1],cBR,'g',G),pa(smooth(BT),'g')]});
+ return{vb:'0 0 600 460',shots:S};
+}
+
+/* ================= CARRETERA ================= */
+function sCar(){
+ const S=[],yN=220,yS=280,Md=20,Mt=25,X0=60,X1=540;
+ const zr=x=>170+(x-60)/24;
+ const zt=(x,y)=>180+(250-y)/16+2*Math.sin(x/70);
+ const cont=[],labs=[];
+ for(let c=165;c<=195;c+=5){const ps=[];for(let x=0;x<=600;x+=10)ps.push([x,250+16*(180+2*Math.sin(x/70)-c)]);cont.push(pl(ps,'e2'));labs.push(tx([586,250+16*(180+2*Math.sin(586/70)-c)-4],c,'xs xm xc',G))}
+ S.push({cap:'Terreno con curvas cada 5 m',st:.2,els:[...cont,...labs]});
+ const gr=[170,175,180,185,190].flatMap(c=>{const x=60+(c-170)*24;return[pt([x,250],'pt',undefined,3),tx([x,244],c,'xs xc',G)]});
+ S.push({cap:'Carretera al 10 %: <b>gradúa el eje</b> (una marca cada 5 m)',st:.5,els:[l([X0,yN],[X1,yN],'w'),l([X0,yS],[X1,yS],'w',G),l([X0,250],[X1,250],'ref'),...gr]});
+ const type=(x,yE)=>zt(x,yE)>zr(x)?'cut':'fill';
+ const bd=(x,side,ty)=>{const sg=side=='N'?-1:1,yE=side=='N'?yN:yS;const pz=d=>ty=='cut'?zr(x)+5*d/Md:zr(x)-5*d/Mt;return bis(d=>pz(d)-zt(x,yE+sg*d),0,300)};
+ const paso=yE=>bis(x=>zt(x,yE)-zr(x),X0,X1);
+ const xpN=paso(yN),xpS=paso(yS);
+ S.push({cap:'<b>Líneas de paso</b>: donde el borde y el terreno tienen la misma cota',els:[pt([xpN,yN],'ptr',undefined,5),pt([xpS,yS],'ptr',G,5),tx([110,200],'desmonte','xo xl'),tx([440,312],'terraplén','xg xl',G)]});
+ const E185=[420,yS],E190=[540,yS],tf=tang(E185,E190,Mt).find(p=>p[1]>yS);
+ S.push({cap:'Terraplén: <b>cono recto</b> en el punto 190. Tangente desde 185 = horizontal 185',els:[ci(E190,Mt,'g'),pt(E185,'ptg'),pt(E190,'ptg',G),l(E185,ad(E185,ml(sb(tf,E185),1.12)),'g'),pt(tf,'pt',undefined,2.6),tx([E190[0]-8,yS+46],'R = M','xg xc',G)]});
+ const E175=[180,yN],E170=[60,yN],tc=tang(E175,E170,Md).find(p=>p[1]<yN);
+ S.push({cap:'Desmonte: <b>cono invertido</b> en el 170. Tangente desde 175 = horizontal 175',els:[ci(E170,Md,'o'),pt(E175,'pto'),pt(E170,'pto',G),l(E175,ad(E175,ml(sb(tc,E175),1.12)),'o'),pt(tc,'pt',undefined,2.6)]});
+ const horz=(side,ty)=>{const out=[];const sg=side=='N'?-1:1,yE=side=='N'?yN:yS;for(let h=150;h<=210;h+=5){const pts=[],fv=[];for(let x=X0;x<=X1;x+=2){const d=ty=='cut'?(h-zr(x))*Md/5:(zr(x)-h)*Mt/5;pts.push([x,yE+sg*d,d])}
+  const f=p=>{const x=p[0],d=sg*(p[1]-yE);const tm=ty=='cut'?zt(x,yE)-zr(x):zr(x)-zt(x,yE);if(tm<=0)return Math.min(tm*5,-.01);return Math.min(d+.001,bd(x,side,ty)-d)};
+  clip(pts.map(p=>[p[0],p[1]]),f).runs.forEach(r=>out.push(pl(r,ty=='cut'?'ot':'gt',out.length?G:undefined)))}return out};
+ S.push({cap:'Repite en cada cota: <b>horizontales del terraplén</b>',st:.4,els:[...horz('S','fill'),...horz('N','fill')]});
+ S.push({cap:'Y las <b>horizontales del desmonte</b>',st:.4,els:[...horz('N','cut'),...horz('S','cut')]});
+ const bnd=(side,xp)=>{const sg=side=='N'?-1:1,yE=side=='N'?yN:yS;const L=[],Rr=[];for(let x=X0;x<=X1;x+=4){const ty=type(x,yE);const p=[x,yE+sg*bd(x,side,ty)];(x<xp?L:Rr).push(p)}L.push([xp,yE]);Rr.unshift([xp,yE]);return[L,Rr]};
+ const[nL,nR]=bnd('N',xpN),[sL,sR]=bnd('S',xpS);
+ const clsL=p=>type(p[0]-1,p===undefined?yN:yN);
+ S.push({cap:'Une los cortes con el terreno: <b>límites del desmonte y del terraplén</b>',st:.6,els:[pa(smooth(nL),type(X0,yN)=='cut'?'o':'g'),pa(smooth(nR),type(X1,yN)=='cut'?'o':'g',G),pa(smooth(sL),type(X0,yS)=='cut'?'o':'g'),pa(smooth(sR),type(X1,yS)=='cut'?'o':'g',G)]});
+ return{vb:'0 0 600 500',shots:S};
+}
+
+/* ===== curvas de nivel (marching squares) ===== */
+function iso(f,W,H,s){
+ const nx=Math.ceil(W/s),ny=Math.ceil(H/s),v=[];
+ for(let i=0;i<=nx;i++){v[i]=[];for(let j=0;j<=ny;j++)v[i][j]=f([i*s,j*s])}
+ const pt_=k=>{const[t,i,j]=k.split(',');const I=+i,J=+j;if(t=='h'){const a=v[I][J],b=v[I+1][J];return[(I+a/(a-b))*s,J*s]}const a=v[I][J],b=v[I][J+1];return[I*s,(J+a/(a-b))*s]};
+ const segs=[];
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=v[i][j]>=0,b=v[i+1][j]>=0,c=v[i+1][j+1]>=0,d=v[i][j+1]>=0,e=[];
+  if(a!==b)e.push('h,'+i+','+j);if(b!==c)e.push('v,'+(i+1)+','+j);if(d!==c)e.push('h,'+i+','+(j+1));if(a!==d)e.push('v,'+i+','+j);
+  if(e.length==2)segs.push(e);else if(e.length==4){const ctr=(v[i][j]+v[i+1][j]+v[i+1][j+1]+v[i][j+1])>=0;if(ctr===a)segs.push([e[0],e[1]],[e[2],e[3]]);else segs.push([e[0],e[3]],[e[1],e[2]])}}
+ const adj={};segs.forEach((sg,i)=>sg.forEach(k=>(adj[k]=adj[k]||[]).push(i)));
+ const used=new Array(segs.length).fill(false),lines=[];
+ const next=k=>(adj[k]||[]).find(i=>!used[i]);
+ for(let s0=0;s0<segs.length;s0++){if(used[s0])continue;used[s0]=true;const L=[segs[s0][0],segs[s0][1]];
+  for(let dir=0;dir<2;dir++){let k=dir?L[0]:L[L.length-1],i;while((i=next(k))!==undefined){used[i]=true;const o=segs[i][0]==k?segs[i][1]:segs[i][0];dir?L.unshift(o):L.push(o);k=o}}
+  lines.push(L.map(pt_))}
+ return lines.filter(l=>l.length>2);
+}
+const contours=(z,levels,W,H,s,big=50)=>{const els=[],labs=[];levels.forEach(c=>{iso(p=>z(p)-c,W,H,s).forEach((ln_,i)=>{els.push(pl(ln_,c%big?'e2':'e',i?G:undefined));if(ln_.length>25){const p=ln_[Math.floor(ln_.length*.5)];labs.push(tx([p[0],p[1]+4],c,'xs xm xk xc',G))}})});return[...els,...labs]};
+const roots1=(P0,d,f,t0,t1)=>clip(sample([ad(P0,ml(d,t0)),ad(P0,ml(d,t1))],2),f).roots;
+const inBoard=(p,W,H,m=20)=>p[0]>m&&p[0]<W-m&&p[1]>m&&p[1]<H-m;
+
+/* ================= TUBERÍA ================= */
+const fmt=(v,d=1)=>(Number.isInteger(v)?String(v):v.toFixed(d)).replace('.',',');
+const TUB0={A:[110,200],Sp:[330,90],T:[470,330],zA:200,zS:190,zT:165,pct:10,zt:p=>211-.02654*p[0]-.08035*p[1]+1.6*Math.sin(p[0]/55)*Math.cos(p[1]/70)};
+function tubSolve(c){const{A,Sp,T,zA,zS,zT,pct,zt}=c,R=500/pct*1.4;
+ const hor=z=>{const p1=lerp(A,T,(zA-z)/(zA-zT)),p2=z>=zS?lerp(A,Sp,(zA-z)/(zA-zS)):lerp(Sp,T,(zS-z)/(zS-zT));const d=nr(sb(p2,p1));return[sb(p1,ml(d,40)),ad(p2,ml(d,40)),d,p1]};
+ const[,,hd,hp]=hor(zA-5);const B=dot(hd,sb(hp,A)),Cc=dot(sb(hp,A),sb(hp,A))-R*R,D=B*B-Cc;if(D<=0)return null;
+ const X=[-B-Math.sqrt(D),-B+Math.sqrt(D)].map(s=>ad(hp,ml(hd,s)));
+ const sol=X.map(p=>inter(A,nr(sb(p,A)),Sp,sb(T,Sp))).filter(r=>r.t>0);if(!sol.length)return null;
+ sol.sort((a,b)=>((a.u<0||a.u>1)-(b.u<0||b.u>1))||a.t-b.t);
+ const best=sol[0],L=best.t,dp=nr(sb(best.P,A)),pz=s=>zA-5*s/R,fz=s=>pz(s)-zt(ad(A,ml(dp,s)));
+ const sE=fz(0)>0&&fz(L)<0?bis(fz,0,L):null;
+ return{R,hor,X,sol,best,L,dp,pz,sE}}
+const zRange=(zt,W,H)=>{let lo=1e9,hi=-1e9;for(let x=0;x<=W;x+=10)for(let y=0;y<=H;y+=10){const z=zt([x,y]);lo=Math.min(lo,z);hi=Math.max(hi,z)}return[lo,hi]};
+function sTub(c=TUB0,rnd){
+ const S=[],{A,Sp,T,zA,zS,zT,pct,zt}=c,W=600,HP=370,Q=tubSolve(c),{R,hor,X,sol,best,L,dp,pz}=Q,Mm=500/pct;
+ const[lo,hi]=zRange(zt,W,HP),lv=[];for(let z=Math.ceil(lo/5)*5;z<=hi;z+=5)lv.push(z);
+ const pf=[[A[0]-80,A[1]-35],[A[0],A[1]-35],[A[0],A[1]+35],[A[0]-80,A[1]+35]];
+ S.push({cap:`El plano: <b>curvas de nivel cada 5 m</b> y la plataforma a cota ${zA}`,st:.15,els:[...contours(zt,lv,W,HP,8,25),pg(pf,'w'),fl(pf,'bf',.12),tx([A[0]-40,A[1]+4],zA,'xc')]});
+ S.push({cap:`Datos: <b>A (${zA})</b> en la plataforma y colector <b>S (${zS}) – T (${zT})</b>`,els:[l(Sp,T,'b'),pt(A),pt(Sp,'ptb',G),pt(T,'ptb',G),tx(ad(A,[6,-10]),'A '+zA,'xk'),tx(ad(Sp,[8,-8]),'S '+zS,'xb xk'),tx(ad(T,[8,6]),'T '+zT,'xb xk')]});
+ S.push({cap:`Módulo de la tubería: ${fmt(pct)} % → <b>M = 5 / ${(pct/100).toFixed(2).replace('.',',')} = ${fmt(Mm)} m</b> (${fmt(Mm)} mm a 1:1000)`,els:[l([40,345],[40+R,345],'hl4'),l([40,338],[40,352],'e',G),l([40+R,338],[40+R,352],'e',G),tx([40+R/2,334],'M = '+fmt(Mm)+' m','xr xc xk')]});
+ const mids=(z0,z1)=>{const o=[];for(let z=z0-5;z>z1;z-=5)o.push(z);return o};
+ S.push({cap:'Gradúa el colector: una marca cada 5 m de cota',st:.6,els:mids(zS,zT).flatMap(z=>{const p=lerp(Sp,T,(zS-z)/(zS-zT));return[pt(p,'ptb',undefined,2.6),tx(ad(p,[8,4]),z,'xs xb xk',G)]})});
+ const at=mids(zA,zT).flatMap(z=>{const p=lerp(A,T,(zA-z)/(zA-zT));return[pt(p,'pt',undefined,2.6),tx(ad(p,[-6,16]),z,'xs xk',G)]});
+ const as=mids(zA,zS).flatMap(z=>{const p=lerp(A,Sp,(zA-z)/(zA-zS));return[pt(p,'pt',undefined,2.6),tx(ad(p,[-10,-8]),z,'xs xk',G)]});
+ S.push({cap:`Une A con T y con S, y gradúalas también (AT en ${(zA-zT)/5} partes)`,st:.4,els:[l(A,T,'e'),l(A,Sp,'e',G),...at,...as]});
+ S.push({cap:'Une puntos de igual cota: <b>horizontales del plano</b> que forman A y el colector',st:.45,els:mids(zA,zT).flatMap(z=>{const[a,b]=hor(z);return[l(a,b,'b'),tx(ad(b,[4,-4]),z,'xs xb xk',G)]})});
+ S.push({cap:`Cono en A de <b>radio M</b>: a esa distancia la tubería ya ha bajado a ${zA-5}`,els:[ci(A,R,'o'),l(A,ad(A,[0,R]),'ot',G),tx(ad(A,[6,R/2]),'M','xo xk',G)]});
+ S.push({cap:`Corta la circunferencia con la horizontal ${zA-5}: <b>dos soluciones</b>`,st:.6,els:X.map(p=>pt(p,'pto',undefined,5))});
+ S.push({cap:'Prolonga las dos hasta el colector',st:.8,els:sol.flatMap(r=>[l(A,r.P,'ot'),pt(r.P,'pto')])});
+ const cota=zA-5*L/R;
+ S.push({cap:`Elige <b>la más corta</b> que llega al colector: acometida I a ${fmt(cota)} m`,els:[l(A,best.P,'hl'),pt(best.P,'ptr'),tx(ad(best.P,[10,-10]),'I '+fmt(cota),'xr xl xk')]});
+ const gp=[];for(let k=1;k*R<L;k++){const p=ad(A,ml(dp,k*R));gp.push(pt(p,'ptr',undefined,3),tx(ad(p,[-4,-9]),zA-5*k,'xs xr xk',G))}
+ S.push({cap:'Gradúa la tubería: <b>cada M baja 5 m</b>',st:.6,els:gp});
+ const sE=Q.sE??0,E=ad(A,ml(dp,sE)),zE=pz(sE);
+ S.push({cap:`Donde la tubería pasa por una curva de <b>su misma cota</b> entra en el terreno (E ≈ ${fmt(zE)})`,els:[pt(E,'pt',undefined,5.5),tx(ad(E,[-14,22]),'E','xl xk'),l(E,best.P,'hd'),l(A,E,'hl4',G)]});
+ const px=s=>60+s*480/L,cs=[];for(let s=0;s<=L+1e-9;s+=L/60)cs.push([s,zt(ad(A,ml(dp,s))),pz(s)]);
+ const zmin=Math.min(...cs.map(q=>Math.min(q[1],q[2])))-2,zmax=Math.max(...cs.map(q=>Math.max(q[1],q[2])))+2,py=z=>505-(z-zmin)*95/(zmax-zmin);
+ const tr=cs.map(q=>[px(q[0]),py(q[1])]),pi=cs.map(q=>[px(q[0]),py(q[2])]);
+ const bur=cs.filter(q=>q[0]>=sE);const shade=[...bur.map(q=>[px(q[0]),py(q[1])]),...bur.slice().reverse().map(q=>[px(q[0]),py(q[2])])];
+ const enterr=(L-sE)/R*Mm,total=L/R*Mm;
+ S.push({cap:`Perfil por la tubería: <b>van enterrados ≈ ${Math.round(enterr)} m</b> de ${Math.round(total)} m`,st:.5,els:[l([60,505],[540,505],'e'),tx([300,398],'perfil a lo largo de la tubería','xs xm xc'),pl(tr,'e'),pl(pi,'hl'),fl(shade,'of',.3),pt([px(0),py(zA)],'pt',G),tx([px(0)-6,py(zA)-8],'A','xk'),pt([px(sE),py(zE)],'pt',G),tx([px(sE),py(zE)-10],'E','xk xc'),pt([px(L),py(cota)],'ptr',G),tx([px(L)+6,py(cota)+4],'I','xr xk'),tx([px((sE+L)/2),py(cota)+18],'enterrada','xo xc xk')]});
+ if(rnd){S[0].els.push(...S[1].els);S[0].cap=`Datos: curvas cada 5 m, plataforma <b>A (${zA})</b>, colector <b>S (${zS}) – T (${zT})</b>, pendiente ${fmt(pct)} %. <b>Resuélvelo tú</b> y luego dale a Play`;S.splice(1,1)}
+ return{vb:'0 0 600 520',shots:S,e:`E 1:1000 · equidistancia 5 m. Desde el punto A de la plataforma (cota ${zA}) sale una tubería con pendiente del ${fmt(pct)} % que debe acometer al colector S–T (S ${zS}, T ${zT}). Halla el punto de acometida I, su cota y la longitud de tubería que va enterrada.`};
+}
+function genTub(){
+ for(let it=0;it<800;it++){
+  const A=[rr(110,170),rr(150,240)],Sp=[rr(270,400),rr(60,140)],T=[rr(420,540),rr(240,330)];
+  const zA=5*ri(30,44),zS=zA-5*ri(1,2),zT=zS-5*ri(3,6),pct=pick([8,10,12,15]);
+  const ang=Math.atan2(T[1]-A[1],T[0]-A[0])+rr(-.7,.7),g=rr(.03,.1),dA=rr(3,12),a1=rr(1,3),a2=rr(0,2),l1=rr(40,80),l2=rr(50,90),p1=rr(0,6),p2=rr(0,6),p3=rr(0,6);
+  const zt=p=>zA-dA-g*((p[0]-A[0])*Math.cos(ang)+(p[1]-A[1])*Math.sin(ang))+a1*Math.sin(p[0]/l1+p1)*Math.cos(p[1]/l2+p2)+a2*Math.sin((p[0]+p[1])/90+p3);
+  const c={A,Sp,T,zA,zS,zT,pct,zt},Q=tubSolve(c);if(!Q||Q.sE==null)continue;
+  const{best,L,sE,R,X}=Q;
+  if(best.u<.08||best.u>.92||L<1.8*R||sE<.15*L||sE>.85*L)continue;
+  if(!inBoard(best.P,600,370,25)||!X.every(p=>inBoard(p,600,370,5)))continue;
+  let ok=true;for(let f=0;f<=1.001;f+=.1)if(zt(lerp(Sp,T,f))<zS-(zS-zT)*f+1)ok=false;if(!ok)continue;
+  const[lo,hi]=zRange(zt,600,370);if((hi-lo)/5>16)continue;
+  return c}
+ return null}
+function sTubR(){return sTub(genTub()||TUB0,1)}
+
+/* ================= CUBIERTA ================= */
+function sCub(){
+ const S=[],M=20,Mc=M/Math.tan(60*DEG),C=[320,200],r=120;
+ const V=[[70,150],[150,80],[320,80],[320,320],[110,320],[70,260]];
+ const cen=[230,200];
+ const E=[[0,1],[1,2],[3,4],[4,5],[5,0]].map(([i,j])=>{const a=V[i],b=V[j],d=nr(sb(b,a));let n=[-d[1],d[0]];if(dot(sb(cen,a),n)<0)n=ml(n,-1);return{a,b,d,n}});
+ const hP=(i,p)=>dot(sb(p,E[i].a),E[i].n)/M;
+ const hC=p=>p[0]>=C[0]-1e-6?(r-ln(sb(p,C)))/Mc:1e9;
+ const hF=(i,p)=>i<5?hP(i,p):hC(p);
+ const minH=p=>Math.min(hC(p),...E.map((_,i)=>hP(i,p)));
+ const inM=p=>Math.min(...E.map(e=>dot(sb(p,e.a),e.n)),p[0]<=C[0]?1e9:r-ln(sb(p,C)));
+ const out=[V[0],V[1],V[2]];for(let t=-90;t<=90;t+=3)out.push(ad(C,[r*Math.cos(t*DEG),r*Math.sin(t*DEG)]));out.push(V[4],V[5]);
+ S.push({cap:'Planta: aleros a cota 0. Faldones planos a 45º y <b>ábside curvo a 60º</b>',els:[pg(out,'w'),tx([300,346],'alero curvo','xs xm xc')]});
+ const esc=[];E.forEach((e,i)=>{const m=md(e.a,e.b);esc.push(l(m,ad(m,ml(e.n,3*M)),'e',i?G:undefined));for(let k=1;k<=3;k++){const p=ad(m,ml(e.n,k*M));esc.push(pt(p,'pt',G,2.4))}});
+ const cm=[C[0]+r,C[1]];esc.push(l(cm,sb(cm,[3*Mc,0]),'hl',G));for(let k=1;k<=3;k++)esc.push(pt(sb(cm,[k*Mc,0]),'ptr',G,2.4));
+ S.push({cap:'Escalas de pendiente: <b>M recto = 1/tg45 = 1 m</b> · <b>M curvo = 1/tg60 = 0,58 m</b> (más juntas)',st:.5,els:esc});
+ const gk=['α','β','γ','δ','ε'].map((s,i)=>{const e=E[i];return tx(ad(md(e.a,e.b),ad(ml(e.n,i==0||i==3?22:26),[0,5])),s,'xl xc xk')});
+ gk.push(tx(ad(C,[r*Math.cos(-28*DEG)-22,r*Math.sin(-28*DEG)+12]),'ζ','xl xc xk xr'));
+ S.push({cap:'Nombra los faldones (ζ es el cono del ábside)',st:.4,els:gk});
+ const hz=[];
+ E.forEach((e,i)=>{for(let k=1;k<=6;k++){const b=ad(e.a,ml(e.n,k*M));const pts=sample([sb(b,ml(e.d,500)),ad(b,ml(e.d,800))],3);clip(pts,p=>Math.min(minH(p)-hP(i,p)+1e-6,inM(p))).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>3)hz.push(pl(ru,'bt',hz.length?G:undefined))})}});
+ for(let k=1;k*Mc<r;k++){const rho=r-k*Mc,pts=[];for(let t=-90;t<=90;t+=1)pts.push(ad(C,[rho*Math.cos(t*DEG),rho*Math.sin(t*DEG)]));clip(pts,p=>minH(p)-hC(p)+1e-6).runs.forEach(ru=>hz.push(pl(ru,'ot',G)))}
+ S.push({cap:'Horizontales cada metro: <b>rectas</b> en los planos, <b>arcos</b> en el cono',st:.3,els:hz});
+ const ties=[];
+ for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const w=sb(E[i].n,E[j].n);if(ln(w)<1e-9)continue;const k=dot(E[i].n,E[i].a)-dot(E[j].n,E[j].a);const p0=ml(w,k/dot(w,w)),d=nr([-w[1],w[0]]);
+  clip(sample([sb(p0,ml(d,900)),ad(p0,ml(d,900))],1.5),p=>Math.min(minH(p)-hP(i,p)+1e-6,inM(p)+.01)).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>4)ties.push({pts:[ru[0],ru[ru.length-1]],c:true})})}
+ S.push({cap:'Planos que se cortan: une los <b>cruces de horizontales de igual cota</b>',st:.6,els:ties.map((t,i)=>l(t.pts[0],t.pts[1],'hl',i?undefined:undefined))});
+ const ct=[],cpts=[];
+ for(let i=0;i<5;i++){let run=[];for(let t=-90;t<=90;t+=.5){const d=[Math.cos(t*DEG),Math.sin(t*DEG)];const g=rho=>hC(ad(C,ml(d,rho)))-hP(i,ad(C,ml(d,rho)));let ok=false,p;if(g(0)>0&&g(r)<0){p=ad(C,ml(d,bis(g,0,r)));ok=Math.abs(minH(p)-hC(p))<1e-3}if(ok)run.push(p);else{if(run.length>3)ct.push(run);run=[]}}if(run.length>3)ct.push(run)}
+ ct.forEach(ru=>{for(let q=1;q<ru.length;q++){const h0=minH(ru[q-1]),h1=minH(ru[q]);for(let k=1;k<=8;k++)if((h0-k)*(h1-k)<0)cpts.push(lerp(ru[q-1],ru[q],(k-h0)/(h1-h0)))}});
+ S.push({cap:'Plano con cono: los cruces de recta y arco <b>de la misma cota</b> dan puntos…',st:.25,els:cpts.map(p=>pt(p,'pto',undefined,3.2))});
+ S.push({cap:'…y al unirlos sale una <b>curva</b>',st:.8,els:ct.map(ru=>pa(smooth(ru),'o'))});
+ const vx=[];[...ties.flatMap(t=>t.pts),...ct.flatMap(ru=>[ru[0],ru[ru.length-1]])].forEach(p=>{if(minH(p)>.08&&!vx.some(q=>ln(sb(p,q))<4))vx.push(p)});
+ S.push({cap:'Donde se juntan <b>3 faldones</b> hay un vértice: de ahí sale la siguiente arista',st:.5,els:vx.map(p=>pt(p,'ptr',undefined,4.5))});
+ const base=480,az=p=>[p[0],base-minH(p)*M];
+ const elv=[l([70,base],[C[0]+r,base],'w'),tx([60,base+16],'alzado','xs xm')];
+ ties.forEach(t=>elv.push(l(az(t.pts[0]),az(t.pts[1]),'e',G)));ct.forEach(ru=>elv.push(pa(smooth(ru.map(az)),'e',G)));
+ for(let k=1;k<=6;k++)elv.push(l([44,base-k*M],[50,base-k*M],'e',G),tx([40,base-k*M+4],k,'xs xm',G));
+ S.push({cap:'Alzado: cada punto sube a <b>su cota</b> (1 m = M)',st:.3,els:[...ties.map(t=>l(t.pts[0],[t.pts[0][0],base],'ref',GT)),...elv]});
+ return{vb:'20 60 460 440',shots:S};
+}
+
+/* ================= VENA ================= */
+function sVena(){
+ const S=[],W=600,H=480,M=26,k10=10/M;
+ const zt=p=>40+130*Math.exp(-(((p[0]-300)**2)/(2*170**2)+((p[1]-210)**2)/(2*140**2)))+12*Math.sin(p[0]/55)*Math.cos(p[1]/70)+8*Math.sin((p[0]+p[1])/90);
+ const ud=[Math.cos(44*DEG),Math.sin(44*DEG)],hd=[Math.sin(44*DEG),-Math.cos(44*DEG)];
+ const P0=[300,210],z0=140,zp=p=>z0-dot(sb(p,P0),ud)*k10;
+ const hb=c=>ad(P0,ml(ud,(z0-c)/k10));
+ const lv=[];for(let c=50;c<=170;c+=10)lv.push(c);
+ S.push({cap:'Plano topográfico: <b>curvas de nivel cada 10 m</b>',st:.12,els:[...contours(zt,lv,W,H,6,50),l([40,110],[40,40],'e'),pg([[40,30],[34,46],[46,46]],'e',G),tx([40,24],'N','xc')]});
+ const rA=roots1(hb(150),hd,p=>zt(p)-150,-500,500).filter(p=>inBoard(p,W,H,40));
+ const A=rA[0]||hb(150);
+ const rB=roots1(hb(90),hd,p=>zt(p)-90,-600,600).filter(p=>inBoard(p,W,H,30)&&ln(sb(p,A))>6*M+20).sort((a,b)=>ln(sb(a,A))-ln(sb(b,A)));
+ const B=rB[0]||ad(hb(90),ml(hd,100));
+ S.push({cap:'Datos: <b>A (150)</b> y <b>B (90)</b> están en el afloramiento del techo · buza 30º SE',els:[pt(A,'pt',undefined,5),pt(B,'pt',G,5),tx(ad(A,[8,-8]),'A 150','xl xk'),tx(ad(B,[8,-8]),'B 90','xl xk')]});
+ const R=6*M,T=ad(A,ml(ud,R));
+ S.push({cap:'M = 10 / tg30º = 17,3 m. De 150 a 90 hay 6 M → <b>cono en A de radio 6M</b>',els:[l(A,ad(A,ml(hd,-R)),'ot'),tx(ad(A,ml(hd,-R/2)),'6M','xo xk'),ci(A,R,'o')]});
+ const dh=nr(sb(T,B));
+ S.push({cap:'Tangente desde B: es la <b>horizontal 90</b> del techo',els:[l(sb(B,ml(dh,50)),ad(T,ml(dh,60)),'hl'),pt(T,'ptr'),tx(ad(T,[10,4]),'90','xr xk')]});
+ const hl=[];
+ lv.forEach(c=>{const b=hb(c);const run=clip(sample([sb(b,ml(hd,700)),ad(b,ml(hd,700))],4),p=>Math.min(p[0]-5,W-5-p[0],p[1]-5,H-5-p[1])).runs[0];if(run){hl.push(l(run[0],run[run.length-1],'gt',hl.length?GT:TMP));const q=run[run.length-1];hl.push(tx(ad(q,[-14,14]),c,'xs xg xk',GT))}});
+ S.push({cap:'Horizontales del techo: <b>paralelas, una cada M</b>',st:.4,els:hl});
+ const ip=[];lv.forEach(c=>roots1(hb(c),hd,p=>zt(p)-c,-700,700).filter(p=>inBoard(p,W,H,4)).forEach(p=>ip.push(pt(p,'ptg',ip.length?G:undefined,3.6))));
+ S.push({cap:'Cada horizontal corta la <b>curva de nivel de su misma cota</b>',st:.5,els:ip});
+ S.push({cap:'Une los puntos: <b>afloramiento del techo</b>',st:.6,els:iso(p=>zt(p)-zp(p),W,H,5).map((ln_,i)=>pl(ln_,'g',i?G:undefined))});
+ const hr=dh[1]<0?dh:ml(dh,-1),azm=Math.round(Math.atan2(hr[0],-hr[1])/DEG),tH=Math.atan2(hr[1],hr[0])/DEG;
+ const a0=ad(A,ml(ud,30)),a1=ad(A,ml(ud,R-12)),pn=[-ud[1],ud[0]];
+ S.push({cap:`<b>Rumbo N ${azm}º E</b> (dirección de las horizontales) · <b>buzamiento 30º SE</b>`,els:[l(B,ad(B,[0,-80]),'ref'),ar(B,40,-90,tH,'hl4'),tx(ad(B,[-58,-46]),`N ${azm}º E`,'xr xl xk'),l(a0,a1,'g'),pg([ad(a1,ml(ud,14)),ad(a1,ml(pn,6)),sb(a1,ml(pn,6))],'g',G)]});
+ const sd=[Math.sin(30*DEG),Math.cos(30*DEG)],pm=M/17.32,hpx=140*Math.cos(40*DEG)*pm,dpx=90*pm;
+ let best=null;
+ iso(p=>zt(p)-140,W,H,6).flat().forEach(c=>{const Dp=ad(c,ml(sd,hpx)),D0=ad(Dp,ml([-sd[1],sd[0]],dpx));if(!inBoard(Dp,W,H,30)||!inBoard(D0,W,H,10)||zp(c)>=140)return;const dl=zp(Dp)-50;if(dl<=5)return;const sc_=Math.abs(dl-33);if(!best||sc_<best.s)best={s:sc_,C:c,Dp,D0,dl}});
+ if(!best){const c=[150,150];best={C:c,Dp:ad(c,ml(sd,hpx)),D0:ad(ad(c,ml(sd,hpx)),ml([-sd[1],sd[0]],dpx)),dl:33}}
+ const{C,Dp,D0,dl}=best,tS=Math.atan2(sd[1],sd[0])/DEG,tD=Math.atan2(D0[1]-C[1],D0[0]-C[0])/DEG;
+ S.push({cap:'Sondeo desde <b>C (140)</b>: S30ºE, 40º, 140 m. Abátelo → baja 90 m → <b>D a cota 50</b>',st:.7,els:[pt(C,'ptb',undefined,5),tx(ad(C,[-34,-6]),'C 140','xb xk'),l(C,Dp,'b'),l(Dp,D0,'bt'),l(C,D0,'b'),ar(C,30,Math.min(tS,tD),Math.max(tS,tD),'b'),tx(ad(C,ml(nr(ad(sd,nr(sb(D0,C)))),46)),'40º','xb xk'),pt(Dp,'ptb',G,5),tx(ad(Dp,[8,14]),'D 50','xb xk'),tx(md(C,D0),'140 m','xs xb xk')]});
+ const hbS=c=>ad(P0,ml(ud,(z0-dl-c)/k10)),hs=[];
+ lv.forEach(c=>{const b=hbS(c);const run=clip(sample([sb(b,ml(hd,700)),ad(b,ml(hd,700))],4),p=>Math.min(p[0]-5,W-5-p[0],p[1]-5,H-5-p[1])).runs[0];if(run)hs.push(l(run[0],run[run.length-1],'ot',hs.length?GT:TMP))});
+ S.push({cap:'Suelo: <b>plano paralelo al techo</b> que pasa por D (mismas horizontales, desplazadas)',st:.35,els:hs});
+ S.push({cap:'Corta igual con el terreno: <b>afloramiento del suelo</b>',st:.6,els:iso(p=>zt(p)-(zp(p)-dl),W,H,5).map((ln_,i)=>pl(ln_,'o',i?G:undefined))});
+ const pot=dl*Math.cos(30*DEG),bx=[[16,350],[226,350],[226,466],[16,466]],sl=Math.tan(30*DEG),q0=[30,372],gap=Math.min(60,dl*1.3);
+ const t1=[q0,[212,372+182*sl*.5]],t2=[[30,372+gap],[212,372+gap+182*sl*.5]];
+ const mid_=[121,372+91*sl*.5],nn=nr([-(182*sl*.5),182]);
+ S.push({cap:`Perfil perpendicular al rumbo: <b>potencia ≈ ${pot.toFixed(1).replace('.',',')} m</b> (distancia perpendicular)`,els:[fl(bx,'bgf',1),pg(bx,'e',G),l(t1[0],t1[1],'g'),l(t2[0],t2[1],'o',G),tx([206,368],'techo','xs xg',G),tx([180,462],'suelo','xs xo',G),l(mid_,ad(mid_,ml(nn,gap*Math.cos(Math.atan(sl*.5)))),'hl4'),tx(ad(mid_,[8,gap*.55]),'potencia','xs xr')]});
+ return{vb:'0 0 600 480',shots:S};
+}
+
+/* ================= OCTAEDRO ================= */
+function sOcta(){
+ const S=[],a=110,D=a*Math.SQRT2,R=D/2,th=20*DEG,LT=300,xc=170,yc=90,kk=Math.tan(30*DEG);
+ const cr3=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+ const W={E:[xc,yc,D],F:[xc,yc,0]};
+ 'ABCD'.split('').forEach((k,i)=>{const t=th+i*Math.PI/2;W[k]=[xc+R*Math.cos(t),yc+R*Math.sin(t),R]});
+ const O=[xc,yc,R],sq=['A','B','C','D'];
+ const ED=['EA','EB','EC','ED','FA','FB','FC','FD','AB','BC','CD','DA'];
+ const FC=['EAB','EBC','ECD','EDA','FAB','FBC','FCD','FDA'],NF={};
+ FC.forEach(f=>{const p=W[f[0]],q=W[f[1]],r=W[f[2]];let n=cr3(s3(q,p),s3(r,p));const c=m3(a3(a3(p,q),r),1/3);if(d3(n,s3(c,O))<0)n=m3(n,-1);NF[f]=n});
+ const vis=(e,v)=>FC.filter(f=>f.includes(e[0])&&f.includes(e[1])).some(f=>d3(NF[f],v)>1e-6);
+ const zp=x=>R-kk*(x-xc);
+ const cut=[];ED.forEach(e=>{const p=W[e[0]],q=W[e[1]],fp=p[2]-zp(p[0]),fq=q[2]-zp(q[0]);if(fp*fq<0){const t=fp/(fp-fq);cut.push({e,P:a3(p,m3(s3(q,p),t))})}});
+ cut.sort((u,v)=>Math.atan2(u.P[1]-yc,u.P[0]-xc)-Math.atan2(v.P[1]-yc,v.P[0]-xc));
+ /* 3D */
+ const pr=v=>{const dx=v[0]-xc,dy=v[1]-yc,dz=v[2]-R;return[300+1.6*(dx-.4*dy),270-1.6*dz+.48*dy]};
+ const vd=[.4,1,.3],c3=pr(O);
+ S.push({cap:'Octaedro regular: <b>8 triángulos equiláteros</b>. Son dos pirámides pegadas por el cuadrado ABCD',st:.5,els:[fl(sq.map(k=>pr(W[k])),'gf',.15),...ED.map(e=>l(pr(W[e[0]]),pr(W[e[1]]),vis(e,vd)?'e':'h')),...Object.keys(W).map(k=>lab(pr(W[k]),c3,k,'',16))]});
+ const h3=cut.map(c=>pr(c.P));
+ S.push({cap:'El plano α pasa por el centro y corta <b>6 aristas</b>: sale un <b>hexágono</b> (más de 6 lados no puede salir)',st:1,els:[...h3.flatMap((p,i)=>[pt(p,'ptr'),lab(p,c3,i+1,'xr',13)]),pg(h3,'hl'),fl(h3)]});
+ /* diédrico */
+ const alz=p=>[p[0],LT-p[2]],pla=p=>[p[0],LT+p[1]],OP=pla(O),OA=alz(O);
+ S.push({clear:1,cap:"Planta: <b>cuadrado ABCD de lado a</b>. Es horizontal, así que se ve en VM. E' y F' caen en el centro",st:.5,els:[l([20,LT],[580,LT],'e'),tx([22,LT-6],'LT','xm'),pg(sq.map(k=>pla(W[k])),'e'),l(pla(W.A),pla(W.C),'e'),l(pla(W.B),pla(W.D),'e',G),...sq.map(k=>lab(pla(W[k]),OP,k+"'",'',14)),pt(OP),tx(ad(OP,[8,-8]),"E'≡F'",'xs')]});
+ const Fa=alz(W.F),Ea=alz(W.E);
+ S.push({cap:"La diagonal EF mide lo mismo que A'C' → <b>D = a·√2</b>. Llévala al alzado con el compás",els:[l(pla(W.A),pla(W.C),'hl4'),tx(ad(lerp(pla(W.C),pla(W.A),.12),[-4,-10]),'D','xr xl xk'),l(OP,Fa,'ref',GT),l(Fa,ad(Fa,[D,0]),'hl4',TMP),ar(Fa,D,0,-90,'hl',TMP),pt(Ea,'ptr'),tx(ad(Ea,[8,-6]),"E''",'xr')]});
+ const la={A:[8,4],C:[-26,4],B:[-8,-9],D:[-2,-9]};
+ S.push({cap:"Alzado: ABCD a media altura (D/2), E'' arriba y F'' en la LT. Las aristas de atrás, a trazos",st:.35,els:[...sq.map(k=>l(pla(W[k]),alz(W[k]),'ref',GT)),...ED.map(e=>l(alz(W[e[0]]),alz(W[e[1]]),vis(e,[0,1,0])?'e':'h')),...sq.map(k=>tx(ad(alz(W[k]),la[k]),k+"''",'xs xk')),tx(ad(Fa,[8,14]),"F''",'xs')]});
+ const xA=xc+R/kk,x0=30;
+ S.push({cap:'Plano α <b>proyectante vertical</b> (de canto): en alzado es una recta, α₂, y α₁ es perpendicular a la LT',els:[l([x0,LT-zp(x0)],[xA,LT],'g'),tx([x0+2,LT-zp(x0)-8],'α₂','xg xl'),l([xA,LT],[xA,540],'g',G),tx([xA+8,532],'α₁','xg xl')]});
+ const cA=cut.map(c=>alz(c.P)),cP=cut.map(c=>pla(c.P));
+ const nA=nr([Math.tan(30*DEG),-1]);
+ S.push({cap:"Como α está de canto, los cortes con las aristas se leen <b>directamente en el alzado</b>: 1''…6''",st:.6,els:cA.flatMap((p,i)=>[pt(p,'ptr'),tx(ad(p,ad(ml(nA,i%2?-14:12),[-3,4])),i+1,'xr xs xk',G)])});
+ S.push({cap:'Baja cada punto con una vertical hasta <b>su arista en planta</b>',st:.5,els:[...cut.map((c,i)=>l(cA[i],cP[i],'ref',GT)),...cP.flatMap((p,i)=>[pt(p,'ptr',G),lab(p,OP,(i+1)+"'",'xr xs xk',13)])]});
+ S.push({cap:'Únelos en orden: <b>sección en planta</b>. Sale deformada: todavía no es la VM',els:[pg(cP,'hl'),fl(cP)]});
+ const u2=nr([1,kk]),off=34,base=ad([xA,LT],ml(nA,off));
+ const ft=q=>ad(base,ml(u2,dot(sb(q,base),u2)));
+ const tt=cA.map(q=>dot(sb(q,base),u2)),L1a=ad(base,ml(u2,Math.min(...tt)-30)),L1b=ad(base,ml(u2,Math.max(...tt)+30));
+ S.push({cap:'Cambio de plano: <b>LT₁ paralela a α₂</b>, para mirar la sección de frente',els:[l(L1a,L1b,'e'),tx(ad(L1b,[6,10]),'LT₁','xm')]});
+ const V1=cut.map((c,i)=>ad(ft(cA[i]),ml(nA,c.P[1]))),cV=ml(V1.reduce((s,p)=>ad(s,p),[0,0]),1/6);
+ S.push({cap:'Perpendiculares a LT₁ y, sobre ellas, el <b>alejamiento</b> de cada punto (lo que dista de la LT en planta)',st:.45,els:[l(cP[0],[cP[0][0],LT],'hl4'),tx(ad(cP[0],[6,-cut[0].P[1]/2]),'y₁','xr xs xk'),...cut.map((c,i)=>l(cA[i],V1[i],'ref',GT)),l(ft(cA[0]),V1[0],'hl4'),tx(ad(md(ft(cA[0]),V1[0]),[6,0]),'y₁','xr xs xk'),...V1.flatMap(p=>[pt(p,'ptb',G)])]});
+ S.push({cap:'Une: <b>sección en verdadera magnitud</b>. Como α pasa por el centro, los lados opuestos son <b>iguales y paralelos</b>',st:.6,els:[pg(V1,'b'),fl(V1,'bf',.2),...V1.map((p,i)=>lab(p,cV,(i+1)+'₁','xb xs xk',13))]});
+ /* desarrollo */
+ const Ne=[300,330],NV={E:Ne},ang=[150,210,270,330,390];
+ ['A','B','C','D','A2'].forEach((k,i)=>NV[k]=ad(Ne,[a*Math.cos(ang[i]*DEG),a*Math.sin(ang[i]*DEG)]));
+ const up=[['E','A','B'],['E','B','C'],['E','C','D'],['E','D','A2']];
+ const nf=[...up.map(t=>({k:t.map(x=>x[0]),p:t.map(x=>NV[x])})),...up.map(([,q,r])=>({k:['F',q[0],r[0]],p:[sb(ad(NV[q],NV[r]),Ne),NV[q],NV[r]]}))];
+ nf.forEach(f=>{f.c=ml(ad(ad(f.p[0],f.p[1]),f.p[2]),1/3);f.hits=[];cut.forEach((c,ci)=>{const i0=f.k.indexOf(c.e[0]),i1=f.k.indexOf(c.e[1]);if(i0<0||i1<0)return;const t=ln(s3(c.P,W[c.e[0]]))/a;f.hits.push({ci,p:lerp(f.p[i0],f.p[i1],t)})})});
+ S.push({clear:1,cap:'Desarrollo: las <b>4 caras de arriba</b> se abren en abanico alrededor de E (triángulos equiláteros de lado a)',st:.5,els:[...nf.slice(0,4).map(f=>pg(f.p,'e')),...['E','A','B','C','D','A2'].map(k=>lab(NV[k],k=='E'?ad(Ne,[0,-1]):Ne,k[0],'',14))]});
+ S.push({cap:'Cada cara de abajo se pega a <b>su arista del cuadrado</b>: F aparece 4 veces. Son las 8 caras',st:.5,els:[...nf.slice(4).map(f=>pg(f.p,'e')),...nf.slice(4).flatMap(f=>[fl(f.p,'gf',.1,G),lab(f.p[0],Ne,'F','',14)])]});
+ const nh=[];nf.forEach(f=>f.hits.forEach(h=>{if(!nh.some(q=>ln(sb(q.p,h.p))<1))nh.push({...h,c:f.c})}));
+ S.push({cap:'Lleva cada punto de corte a su arista, en la <b>misma proporción</b> (Thales). Algunos salen dos veces porque su arista se abre',st:.5,els:nh.flatMap(h=>[pt(h.p,'ptr'),lab(h.p,h.c,h.ci+1,'xr xs xk',11)])});
+ S.push({cap:'Únelos cara a cara: la sección es una <b>línea quebrada</b> que cruza 6 caras',st:.6,els:nf.filter(f=>f.hits.length==2).map(f=>l(f.hits[0].p,f.hits[1].p,'hl'))});
+ S.push({cap:'Resumen: <b>plano de canto → cortes en alzado → bajar a planta → cambio de plano (VM) → desarrollo</b>',els:[]});
+ const minY=Math.min(0,...V1.map(p=>p[1]-24));
+ return{vb:`0 ${Math.floor(minY)} 600 ${Math.ceil(560-minY)}`,shots:S};
+}
+
+/* ================= CUBIERTAS (motor general) ================= */
+function roof(cfg){
+ const S=[],M=20,V=cfg.V,HV=cfg.HV,n=V.length,pat=cfg.pat;
+ const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys);
+ const ctr=ml(V.reduce((s,p)=>ad(s,p),[0,0]),1/n);
+ const mk=(a,b,c)=>{const d=nr(sb(b,a));let q=[-d[1],d[0]];if(dot(sb(c,a),q)<0)q=ml(q,-1);return{a,b,d,n:q,L:ln(sb(b,a))}};
+ const F=V.map((a,i)=>({...mk(a,V[(i+1)%n],ctr),h:HV[i],t:'p'}));
+ let PC=null;
+ if(pat&&pat.t=='r'){PC=ml(pat.P.reduce((s,p)=>ad(s,p),[0,0]),1/pat.P.length);pat.P.forEach((a,i)=>{const e=mk(a,pat.P[(i+1)%pat.P.length],PC);F.push({...e,n:ml(e.n,-1),h:0,t:'p'})})}
+ if(pat&&pat.t=='c'){PC=pat.C;F.push({t:'c',C:pat.C,r:pat.r,Mc:M/Math.tan(pat.deg*DEG),h:0})}
+ const NF=F.length,OUT=[],INN=[];for(let i=0;i<NF;i++)(i<n?OUT:INN).push(i);
+ const hF=(i,p)=>{const f=F[i];return f.t=='c'?(ln(sb(p,f.C))-f.r)/f.Mc:f.h+dot(sb(p,f.a),f.n)/M};
+ const sO=p=>Math.min(...OUT.map(i=>hF(i,p))),sI=p=>INN.length?Math.max(...INN.map(i=>hF(i,p))):1e9;
+ const zR=p=>Math.min(sO(p),sI(p));
+ const dIn=p=>!pat?1e9:pat.t=='c'?ln(sb(p,pat.C))-pat.r:Math.max(...INN.map(i=>dot(sb(p,F[i].a),F[i].n)));
+ const inB=p=>Math.min(...OUT.map(i=>dot(sb(p,F[i].a),F[i].n)),dIn(p));
+ const tol=1e-4,act=(i,p)=>{const o=sO(p),q=sI(p);return i<n?Math.min(tol-(hF(i,p)-o),q-o+tol):Math.min(tol-(q-hF(i,p)),o-q+tol)};
+ let mz=0;for(let x=X0;x<=X1;x+=5)for(let y=Y0;y<=Y1;y+=5){const p=[x,y];if(inB(p)>0)mz=Math.max(mz,zR(p))}
+ const ZM=Math.floor(mz+1e-6),AB=Y0-50;
+ const lets=cfg.lets||['A','B','C'],LTR={};let li=0;HV.forEach((h,i)=>{if(h>0)LTR[i]=lets[li++]});
+ const raised=Object.keys(LTR).map(Number);
+ /* 1 planta */
+ const el1=[];
+ if(cfg.grid){let d='';for(let x=X0;x<=X1+.1;x+=M)d+=`M${x} ${Y0}V${Y1}`;for(let y=Y0;y<=Y1+.1;y+=M)d+=`M${X0} ${y}H${X1}`;el1.push({k:'path',a:{d},c:'gr',fade:1,op:.5})}
+ el1.push(l([X0-20,AB],[X1+20,AB],'e'),tx([X1-108,AB+16],'alzado desde el norte','xs xm'),pg(V,'w'));
+ if(pat&&pat.t=='r')el1.push(pg(pat.P,'w'),fl(pat.P,'bf',.14,G));
+ if(pat&&pat.t=='c'){const cp=[];for(let t=0;t<360;t+=4)cp.push(ad(pat.C,[pat.r*Math.cos(t*DEG),pat.r*Math.sin(t*DEG)]));el1.push(ci(pat.C,pat.r,'w'),fl(cp,'bf',.14,G))}
+ if(pat){el1.push(tx(ad(PC,[0,cfg.grid?-2:4]),'patio','xm xc',G));
+  if(cfg.grid){let s;if(pat.t=='c')s='Ø '+fmt(2*pat.r/M)+' m';else{const px=pat.P.map(p=>p[0]),py=pat.P.map(p=>p[1]);s=fmt((Math.max(...px)-Math.min(...px))/M)+' × '+fmt((Math.max(...py)-Math.min(...py))/M)+' m'}el1.push(tx(ad(PC,[0,13]),s,'xs xm xc',G))}}
+ raised.forEach(i=>{const f=F[i],m=md(f.a,f.b);el1.push(lab(m,ad(m,f.n),LTR[i]+' (+'+fmt(f.h)+' m)','xr',14+30*Math.abs(f.n[0])))});
+ S.push({cap:cfg.cap1,st:.5,els:el1});
+ /* 2 escalas */
+ const esc=[l([X0+10,Y0-18],[X0+70,Y0-18],'e'),tx([X0+10,Y0-24],'M = 1 m','xs xm')];for(let k=0;k<=3;k++)esc.push(pt([X0+10+k*M,Y0-18],'pt',G,2.2));
+ F.forEach(f=>{if(f.t!='p')return;const m=md(f.a,f.b);esc.push(l(m,ad(m,ml(f.n,2*M)),'e',G));for(let k=0;k<=2;k++){const p=ad(m,ml(f.n,k*M));esc.push(pt(p,k?'pt':'ptr',G,2.4),tx(ad(p,ad(ml(f.d,9),[0,4])),fmt(f.h+k),'xs xm xk',G))}});
+ let cdir=null,Mc=0;
+ if(pat&&pat.t=='c'){Mc=F[n].Mc;let bs=-1e9;for(let t=0;t<360;t+=10){const d=[Math.cos(t*DEG),Math.sin(t*DEG)],q=ad(pat.C,ml(d,pat.r+1.5*Mc)),v=Math.min(sO(q)-hF(n,q),inB(q));if(v>bs){bs=v;cdir=d}}
+  const b0=ad(pat.C,ml(cdir,pat.r)),pp=[-cdir[1],cdir[0]];esc.push(l(b0,ad(b0,ml(cdir,2*Mc)),'o',G));for(let k=0;k<=2;k++){const p=ad(b0,ml(cdir,k*Mc));esc.push(pt(p,k?'pto':'ptr',G,2.4),tx(ad(p,ad(ml(pp,9),[0,4])),k,'xs xo xk',G))}}
+ S.push({cap:'M = 1/tg45º = <b>1 m</b> (a 1:100, 10 mm). Escalas de pendiente perpendiculares a cada alero'+(raised.length?': <b>la de '+raised.map(i=>LTR[i]).join(' y ')+' empieza en su cota</b>':'')+(Mc?` · cono a ${pat.deg}º: <b>M = 1/tg${pat.deg}º = ${fmt(Math.round(Mc/M*100)/100)} m</b>`:''),st:.4,els:esc});
+ /* 3 nombres */
+ const GO=['α','β','γ','δ','ε','ζ','η','θ'],GI=['π','ρ','σ','τ'];
+ const nm=F.map((f,i)=>{if(f.t=='c')return tx(ad(ad(pat.C,ml(cdir,pat.r+3.4*Mc)),[0,5]),'π','xl xc xk xo');const s=Math.min(i<n?44:32,f.L*.3);return tx(ad(ad(md(f.a,f.b),ml(f.n,i<n?36:24)),ad(ml(f.d,s),[0,5])),i<n?GO[i]:GI[i-n],'xl xc xk'+(f.h>0?' xr':''))});
+ S.push({cap:'Nombra los faldones: '+GO.slice(0,n).join(' ')+' por fuera'+(pat?(pat.t=='c'?' y π el <b>cono</b> del patio':' y π…τ los que dan al patio'):''),st:.3,els:nm});
+ /* 4 horizontales */
+ const hz=[];F.forEach((f,i)=>{if(f.t=='c'){for(let k=1;k<=ZM;k++){const rk=f.r+k*f.Mc,cp=[];for(let t=0;t<=360;t+=2)cp.push(ad(f.C,[rk*Math.cos(t*DEG),rk*Math.sin(t*DEG)]));clip(cp,p=>Math.min(act(i,p),inB(p)+.01)).runs.forEach(ru=>hz.push(pl(ru,'ot',hz.length?GT:TMP)))}return}
+  for(let c=Math.floor(f.h)+1;c<=ZM;c++){const b=ad(f.a,ml(f.n,(c-f.h)*M));clip(sample([sb(b,ml(f.d,700)),ad(b,ml(f.d,700))],2),p=>Math.min(act(i,p),inB(p)+.01)).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>3)hz.push(l(ru[0],ru[ru.length-1],'bt',hz.length?GT:TMP))})}});
+ S.push({cap:'Horizontales de cada faldón, <b>una por metro</b>'+(Mc?': rectas en los planos y <b>circunferencias</b> en el cono':' (paralelas a su alero)'),st:.25,els:hz});
+ /* aristas */
+ const segs=[];
+ for(let i=0;i<NF;i++)for(let j=i+1;j<NF;j++){if(F[i].t!='p'||F[j].t!='p')continue;const w=sb(F[i].n,F[j].n);if(ln(w)<1e-9)continue;
+  const k=M*(F[j].h-F[i].h)+dot(F[i].n,F[i].a)-dot(F[j].n,F[j].a),p0=ml(w,k/dot(w,w)),d=nr([-w[1],w[0]]);
+  clip(sample([sb(p0,ml(d,1200)),ad(p0,ml(d,1200))],1),p=>Math.min(act(i,p),act(j,p),inB(p)+.01)).runs.forEach(ru=>{const A=ru[0],B=ru[ru.length-1];if(ln(sb(A,B))>3)segs.push({i,j,A,B})})}
+ const cur_=[];
+ if(pat&&pat.t=='c')OUT.forEach(i=>iso(p=>hF(i,p)-hF(n,p),600,600,3).forEach(L=>clip(L,p=>Math.min(.02-(hF(i,p)-sO(p)),inB(p)+.01)).runs.forEach(ru=>{if(ln(sb(ru[0],ru[ru.length-1]))>4||ru.length>8)cur_.push(ru)})));
+ const onB=p=>inB(p)<1;
+ const alS=segs.filter(s=>s.j<n&&F[s.i].h!=F[s.j].h&&(onB(s.A)||onB(s.B)));
+ const coS=segs.filter(s=>s.j<n&&F[s.i].h==F[s.j].h&&(onB(s.A)||onB(s.B)));
+ const vaS=segs.filter(s=>s.i>=n);
+ const reS=segs.filter(s=>!alS.includes(s)&&!coS.includes(s)&&!vaS.includes(s));
+ if(raised.length){const mk_=[];raised.forEach(i=>{const f=F[i];[(i+n-1)%n,(i+1)%n].forEach(j=>{const g=F[j];if(g.h>=f.h)return;const prev=j==(i+n-1)%n,vt=prev?V[i]:V[(i+1)%n],dd=prev?f.d:ml(f.d,-1),t=M*(f.h-g.h)/dot(dd,g.n),s=ad(vt,ml(dd,t)),u=prev?ml(g.d,-1):g.d;mk_.push(l(s,ad(s,ml(u,46)),'hl4',TMP),pt(s,'ptr',G),tx(ad(ad(s,ml(u,58)),[0,4]),fmt(f.h),'xr xs xk xc',G))})});
+  const Ls=raised.map(i=>LTR[i]).join(' y '),same=raised.every(i=>F[i].h==F[raised[0]].h);
+  S.push({cap:`${raised.length>1?'Los aleros '+Ls+' están más altos':'El alero '+Ls+' está '+fmt(F[raised[0]].h)+' m más alto'}: su limatesa <b>no sale de la esquina</b>. Sale de donde la <b>horizontal ${same?fmt(F[raised[0]].h):'de su misma cota'}</b> del faldón vecino corta a ese alero`,st:.6,els:[...mk_,...alS.map(s=>l(s.A,s.B,'hl'))]})}
+ if(coS.length)S.push({cap:'Esquinas con los dos aleros a la misma cota: la limatesa es la <b>bisectriz</b> del ángulo de la esquina',st:.4,els:coS.map(s=>l(s.A,s.B,'hl'))});
+ if(vaS.length)S.push({cap:'En las esquinas del patio (entrantes) salen <b>limahoyas</b>: por ahí baja el agua al patio',st:.4,els:vaS.map(s=>l(s.A,s.B,'b'))});
+ if(cur_.length){const cp=[];cur_.forEach(ru=>{for(let q=1;q<ru.length;q++){const a0=zR(ru[q-1]),a1=zR(ru[q]);for(let k=1;k<=ZM;k++)if((a0-k)*(a1-k)<0)cp.push(lerp(ru[q-1],ru[q],(k-a0)/(a1-a0)))}});
+  S.push({cap:'Faldón plano con el cono: los cruces de <b>recta y circunferencia de la misma cota</b> dan puntos…',st:.25,els:cp.map(p=>pt(p,'pto',undefined,3.2))});
+  S.push({cap:'…y al unirlos sale una <b>curva</b>: la arista entre el faldón plano y el cono',st:.8,els:cur_.map(ru=>pa(smooth(ru),'o'))})}
+ if(reS.length)S.push({cap:'Sigue uniendo <b>cruces de horizontales de igual cota</b>: cumbreras y limatesas del interior',st:.4,els:reS.map(s=>l(s.A,s.B,'hl'))});
+ const vx=[];[...segs.flatMap(s=>[s.A,s.B]),...cur_.filter(ru=>ln(sb(ru[0],ru[ru.length-1]))>1).flatMap(ru=>[ru[0],ru[ru.length-1]])].forEach(p=>{if(inB(p)>1&&!vx.some(q=>ln(sb(p,q))<3))vx.push(p)});
+ S.push({cap:'Cada vértice junta <b>3 faldones</b>. Comprueba que no queda ninguna arista suelta',st:.4,els:vx.map(p=>pt(p,'ptr',undefined,4.2))});
+ /* alzado */
+ const az=p=>[p[0],AB-zR(p)*M];
+ const visA=p=>{const z=zR(p);for(let y=Y0-1;y<p[1]-.5;y+=1.5){const q=[p[0],y];if(inB(q)>0&&zR(q)>z+.01)return false}return true};
+ const elv=[l([X0,AB],[X1,AB],'w')];
+ const spl=pts=>{let run=[],rv=null;pts.forEach((p,k)=>{const v=visA(p);if(rv!==null&&v!==rv){const m=lerp(pts[k-1],p,.5);run.push(m);elv.push(pl(run.map(az),rv?'e':'h',G));run=[m]}run.push(p);rv=v});if(run.length>1)elv.push(pl(run.map(az),rv?'e':'h',G))};
+ F.slice(0,n).forEach(f=>{const N=Math.max(2,Math.ceil(f.L/3)),ps=[];for(let k=0;k<=N;k++)ps.push(ad(lerp(f.a,f.b,k/N),ml(f.n,.05)));spl(ps)});
+ for(let k=0;k<=Math.ceil(mz);k++)elv.push(l([X0-16,AB-k*M],[X0-10,AB-k*M],'e',G),tx([X0-24,AB-k*M+4],k,'xs xm xc',G));
+ segs.forEach(s=>{const ps=[];for(let k=0;k<=24;k++)ps.push(lerp(s.A,s.B,k/24));spl(ps)});
+ cur_.forEach(ru=>spl(ru.filter((_,k)=>k%2==0||k==ru.length-1)));
+ S.push({cap:'Alzado: sube cada vértice a <b>su cota</b> (1 m = M). Lo que queda detrás, a trazos',st:.3,els:[...vx.map(p=>l(p,az(p),'ref',GT)),...elv]});
+ const top=Math.floor(AB-Math.ceil(mz)*M-30);
+ return{vb:`${X0-80} ${top} ${X1-X0+120} ${Y1+25-top}`,shots:S,e:cfg.e};
+}
+function sPat(){return roof({V:[[80,200],[440,200],[520,280],[520,540],[80,540]],HV:[1,0,0,0,0],pat:{t:'r',P:[[220,300],[360,300],[360,420],[220,420]]},lets:['A'],cap1:'Planta: edificio con <b>patio interior</b>. El alero <b>A</b> (arriba) está a <b>+1 m</b>; todos los demás, a cota 0'})}
+function sPatC(){return roof({V:[[80,540],[80,200],[480,200],[480,460],[400,540]],HV:[1,0,0,0,0],pat:{t:'c',C:[280,370],r:60,deg:60},lets:['A'],cap1:'Planta: <b>patio circular</b> con faldón cónico a 60º. El alero <b>A</b> (izquierda) está a <b>+1 m</b>; los demás, a cota 0'})}
+const rr=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function sCubR(){
+ const M=20,X0=80,Y0=200,w=ri(14,22),d=ri(11,16),C4=[[0,0],[w,0],[w,d],[0,d]],D4=[[1,0],[0,1],[-1,0],[0,-1]];
+ let nch=0;const Vm=[];C4.forEach((p,k)=>{if(nch<2&&Math.random()<.35){const c=ri(2,Math.max(2,Math.floor(Math.min(w,d)/4)));nch++;Vm.push(sb(p,ml(D4[(k+3)%4],c)),ad(p,ml(D4[k],c)))}else Vm.push(p)});
+ const n=Vm.length,Lm=Vm.map((p,i)=>ln(sb(Vm[(i+1)%n],p))),cand=Lm.map((_,i)=>i).filter(i=>Lm[i]>=5);
+ const nR=Math.random()<.6?1:2,R=[];for(let t=0;t<60&&R.length<nR;t++){const i=pick(cand);if(!R.includes(i)&&!R.some(j=>(i-j+n)%n==1||(j-i+n)%n==1))R.push(i)}
+ R.sort((a,b)=>a-b);
+ const HV=Vm.map((_,i)=>R.includes(i)?(Lm[i]>=8?pick([1,1,2]):1):0);
+ const rot=a=>a.slice(R[0]).concat(a.slice(0,R[0])),Vr=rot(Vm),HVr=rot(HV);
+ const V=Vr.map(p=>[X0+p[0]*M,Y0+p[1]*M]);
+ const cen=ml(Vm.reduce((s,p)=>ad(s,p),[0,0]),1/n);
+ const ed=Vm.map((a,i)=>{const b=Vm[(i+1)%n],dd=nr(sb(b,a));let q=[-dd[1],dd[0]];if(dot(sb(cen,a),q)<0)q=ml(q,-1);return{a,q}});
+ const dB=p=>Math.min(...ed.map(e=>dot(sb(p,e.a),e.q)));
+ const ty=pick(['c','c','c','r','r',null]);let pat=null,ptx='No tiene patio.';
+ if(ty=='c'){const r=pick([2,2.5,3,3.5]);for(let t=0;t<80&&!pat;t++){const c=[ri(1,w-1),ri(1,d-1)];if(dB(c)>=r+3)pat={t:'c',C:[X0+c[0]*M,Y0+c[1]*M],r:r*M,deg:pick([45,60,60])}}
+  if(pat)ptx=`Tiene un <b>patio circular</b> de ${fmt(2*r)} m de diámetro; su faldón es un <b>cono a ${pat.deg}º</b>.`}
+ if(ty=='r'){const a=ri(3,6),b=ri(3,5);for(let t=0;t<80&&!pat;t++){const x=ri(1,w-a-1),y=ri(1,d-b-1),P=[[x,y],[x+a,y],[x+a,y+b],[x,y+b]];if(P.every(p=>dB(p)>=3))pat={t:'r',P:P.map(p=>[X0+p[0]*M,Y0+p[1]*M])}}
+  if(pat)ptx=`Tiene un <b>patio rectangular</b> de ${a} × ${b} m (faldones a 45º).`}
+ const lets=['A','B'],rl=[];HVr.forEach(h=>{if(h)rl.push(`<b>${lets[rl.length]}</b> (+${h} m)`)});
+ const e=`E 1:100 · cuadrícula de 1 m. Faldones planos a 45º. Todos los aleros están a cota 0 excepto ${rl.length>1?'los aleros '+rl.join(' y '):'el alero '+rl[0]}. ${ptx} Resuelve la cubierta en planta y dibuja el alzado visto desde el norte.`;
+ return roof({V,HV:HVr,pat,lets,grid:1,e,cap1:'Datos (cuadrícula de 1 m). <b>Cópialo y resuélvelo tú</b>; luego dale a Play para comprobarlo'});
+}
+
+const SCN=[
+ {id:'cubo',n:'Cubo: sección hexagonal',u:'el ejercicio de la foto',f:sCubo,e:'De un cubo se da su <b>sección típica</b> (hexágono regular 1–6 de centro O) en alzado y planta. El lado 1–2 está en la cara ABCD. Halla: a) la arista; b) la diagonal; c) las proyecciones del cubo; d) inclinación y pendiente de ABCD; e) la sección en verdadera magnitud.'},
+ {id:'octaedro',n:'Octaedro: sección plana',u:'tipo examen (mismo método que el cubo)',f:sOcta,e:'Un octaedro regular de arista a tiene una diagonal vertical y apoya el vértice F en el PH; el cuadrado ABCD está girado 20º. Se corta con el plano proyectante vertical α, inclinado 30º, que pasa por su centro. Halla: a) las proyecciones del octaedro; b) la sección en alzado y en planta; c) la sección en verdadera magnitud.'},
+ {id:'explanacion',n:'Explanación',u:'L7 · Ej. 8 · L8 · SA-1',f:sExp,e:'Plataforma horizontal a cota 50 sobre un terreno en ladera (equidistancia 1 m). Los taludes de desmonte son más inclinados que los de terraplén. Dibuja la línea de paso y los límites del desmonte y del terraplén.'},
+ {id:'tuberia',n:'Tubería con pendiente',u:'L7 · Ej. 8 · L8',f:sTub,e:'E 1:1000 · equidistancia 5 m. Desde el punto A de la plataforma (cota 200) sale una tubería con pendiente del 10 % que debe acometer al colector S–T (S 190, T 165). Halla el punto de acometida I, su cota y la longitud de tubería que va enterrada.'},
+ {id:'tuberia-aleatoria',n:'Tubería aleatoria',u:'práctica: cada vez una distinta',f:sTubR,rnd:1,e:''},
+ {id:'carretera',n:'Carretera en pendiente',u:'Ej. 9 · SA-1 · L8',f:sCar,e:'Tramo recto de carretera con pendiente del 10 % (del 170 al 190), equidistancia 5 m. Los taludes de desmonte y terraplén tienen su módulo dado. Dibuja las líneas de paso y los límites de los taludes con el método de los conos.'},
+ {id:'cubierta',n:'Cubierta con faldón curvo',u:'L6',f:sCub,e:'E 1:100. Cubierta con todos los aleros a cota 0. Los faldones planos tienen 45º y el faldón del ábside (alero curvo) tiene 60º. Dibuja las intersecciones de los faldones en planta y el alzado.'},
+ {id:'patio',n:'Cubierta con patio y alero a +1 m',u:'L6 (aleros a distinta cota y patio)',f:sPat,e:'E 1:100. Todos los aleros están a cota 0 excepto el señalado con la letra A, que está a +1 m. Todos los faldones tienen 45º. El edificio tiene un patio interior. Resuelve la cubierta y dibuja el alzado señalado (visto desde el norte).'},
+ {id:'patio-curvo',n:'Cubierta con patio circular y alero a +1 m',u:'L6 (patio cónico a 60º)',f:sPatC,e:'E 1:100. Todos los aleros están a cota 0 excepto el A, que está a +1 m. Los faldones planos tienen 45º. El patio interior es <b>circular</b> y su faldón (cónico) tiene 60º. Resuelve la cubierta y dibuja el alzado visto desde el norte.'},
+ {id:'cubierta-aleatoria',n:'Cubierta aleatoria',u:'práctica: cada vez una distinta',f:sCubR,rnd:1,e:''},
+ {id:'vena',n:'Vena mineral',u:'L10',f:sVena,e:'E 1:2000 · equidistancia 10 m. A (150) y B (90) son puntos del afloramiento del techo de una vena que buza 30º al SE. Halla el rumbo y el afloramiento del techo. Desde C (140) se hace un sondeo S30ºE, inclinado 40º, de 140 m, que llega al suelo de la vena en D. Halla el afloramiento del suelo y la potencia.'}
+];
+const svg=$('svg');
+let sc=null,items=[],ends=[],cur=0,el=0,playing=false,speed=1,dirty=true;
+const HOLD=1.8,SPD=[.5,1,1.5,2];
+$('tabs').innerHTML=SCN.map(s=>`<button type="button" data-id="${s.id}" aria-pressed="false">${s.n}</button>`).join('');
+function build(s){
+ if(!s.d)s.d=s.f();
+ svg.setAttribute('viewBox',s.d.vb);svg.replaceChildren();items=[];ends=[];
+ s.d.shots.forEach((sh,si)=>{let t=0,ps=0,end=0;const st=sh.st??.55;
+  sh.els.forEach(e=>{const n=document.createElementNS(NS,e.k);for(const[k,v]of Object.entries(e.a))n.setAttribute(k,v);n.setAttribute('class',e.c||'');if(e.txt!=null)n.textContent=e.txt;svg.appendChild(n);
+   const fade=!!e.fade||/(^| )(h|ref|hd)( |$)/.test(e.c);let dur=.4;
+   if(!fade){n.setAttribute('pathLength','1');n.style.strokeDasharray='1 1';let L=200;try{L=n.getTotalLength()}catch(_){}dur=Math.min(1.6,Math.max(.3,L/320))}
+   const s0=e.o&&e.o.g?ps:t;ps=s0;t=s0+dur*st;end=Math.max(end,s0+dur);n.style.opacity=0;
+   items.push({n,fade,s:s0,dur,shot:si,tmp:e.o&&e.o.tmp,op:e.op??1})});
+  ends.push(end)});
+ $('bar').innerHTML=s.d.shots.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Paso ${i+1}"><span><i></i></span></button>`).join('');
+}
+function paint(){
+ const sh=sc.d.shots;let cf=0;for(let i=0;i<=cur;i++)if(sh[i].clear)cf=i;
+ for(const it of items){let op=0,off=1;
+  if(it.shot>=cf&&it.shot<cur){op=it.tmp?.25:1;off=0}
+  else if(it.shot==cur){const p=Math.min(1,Math.max(0,(el-it.s)/it.dur));if(it.fade)op=p;else{op=p>0?1:0;off=1-p}}
+  it.n.style.opacity=op*(it.fade?it.op:1);if(!it.fade)it.n.style.strokeDashoffset=off}
+ const segs=$('bar').querySelectorAll('i');segs.forEach((s,i)=>s.style.width=(i<cur?100:i>cur?0:Math.min(1,el/(ends[cur]+HOLD))*100)+'%');
+}
+function ui(){
+ $('tPlay').textContent=playing?'Pausa':'Play';$('bPlay').setAttribute('aria-label',playing?'Pausa':'Reproducir');
+ $('icPlay').innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';
+ $('bPrev').disabled=cur==0;$('bNext').disabled=cur==ends.length-1;
+}
+function go(i){cur=Math.max(0,Math.min(ends.length-1,i));el=REDUCED?ends[cur]:0;$('num').textContent=(cur+1)+'/'+ends.length;$('cap').innerHTML=sc.d.shots[cur].cap;dirty=true;ui()}
+function setScene(id,autoplay){
+ const s=SCN.find(x=>x.id==id)||SCN[0];if(sc===s)return;sc=s;build(s);
+ $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==s.id));
+ $('uses').innerHTML='Sale en: <b>'+s.u+'</b>';
+ $('enun').innerHTML='<b>Enunciado.</b> '+(s.d.e||s.e);
+ $('bNew').hidden=!s.rnd;
+ if(s.rnd){playing=false;go(0);el=ends[0];dirty=true}else{playing=!!autoplay&&!REDUCED;go(0)}
+}
+$('bNew').onclick=()=>{sc.d=null;const id=sc.id;sc=null;setScene(id)};
+let last=performance.now();
+function tick(now){const dt=Math.min(.1,(now-last)/1000)*speed;last=now;
+ if(playing){el+=dt;if(el>ends[cur]+HOLD*(REDUCED?1.5:1)){if(cur<ends.length-1)go(cur+1);else{playing=false;el=ends[cur]+HOLD;ui()}}dirty=true}
+ if(dirty){paint();dirty=false}}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.id);setScene(b.dataset.id,true)}};
+const jump=i=>{playing=!REDUCED;go(i)};
+$('bar').onclick=e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)};
+$('bPlay').onclick=()=>{if(!playing&&cur==ends.length-1&&el>=ends[cur])go(0);playing=!playing;ui();dirty=true};
+$('bPrev').onclick=()=>jump(cur-1);
+$('bNext').onclick=()=>jump(cur+1);
+$('bRe').onclick=()=>{go(0);playing=!REDUCED;ui()};
+$('bSpd').onclick=()=>{speed=SPD[(SPD.indexOf(speed)+1)%SPD.length];$('bSpd').textContent=String(speed).replace('.',',')+'×'};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button'))return;if(e.key==' '){e.preventDefault();$('bPlay').click()}if(e.key=='ArrowRight')jump(cur+1);if(e.key=='ArrowLeft')jump(cur-1)});
+addEventListener('hashchange',()=>setScene(location.hash.slice(1),true));
+setScene(location.hash.slice(1)||'cubo',true);
+setInterval(()=>tick(performance.now()),16);
+}
+</script>
+</body>
+</html>
